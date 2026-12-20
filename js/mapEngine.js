@@ -282,51 +282,45 @@ export class MapEngine {
     const w = Math.max(1, this.container.clientWidth || window.innerWidth);
     const h = Math.max(1, this.container.clientHeight || window.innerHeight);
     const viewAspect = w / h;
-    const mapAspect = this.mapWidthWorld / this.mapHeightWorld;
-    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
-    const visibleHAtZ = 2 * Math.tan(vFov / 2) * this.baseCameraZ;
-    const visibleWAtZ = visibleHAtZ * viewAspect;
-    // Reserve top HUD bar height so top-edge banners clear the HUD completely on load
-    const hudTopPx = 68;
-    const hudBottomPx = 18;
-    const safeHFrac = Math.max(0.55, (h - hudTopPx - hudBottomPx) / h);
-    const fitW = visibleWAtZ / this.mapWidthWorld;
-    const fitH = (visibleHAtZ * safeHFrac) / this.mapHeightWorld;
-    return Math.max(0.45, Math.min(fitW, fitH) * 0.985);
-  }
-
-  getDefaultCenterY() {
-    const h = Math.max(1, this.container.clientHeight || window.innerHeight);
-    // Shift camera slightly upward (positive Y) so map sits centered inside the area below top HUD
-    const hudTopPx = 68;
-    const hudBottomPx = 18;
-    const shiftPx = (hudTopPx - hudBottomPx) * 0.5;
-    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
-    const visH = 2 * Math.tan(vFov / 2) * (this.baseCameraZ / Math.max(0.3, this.computeFitZoom()));
-    return (shiftPx / h) * visH;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+    // Account for negative relief displacement and subtle parallax tilt so map edges never enter view
+    const reliefMarginZ = 0.24;
+    const edgeMargin = 0.22;
+    const safeHalfW = Math.max(1, this.mapWidthWorld * 0.5 - edgeMargin);
+    const safeHalfH = Math.max(1, this.mapHeightWorld * 0.5 - edgeMargin);
+    const maxCamZForH = safeHalfH / tanHalfFov - reliefMarginZ;
+    const maxCamZForW = (safeHalfW / viewAspect) / tanHalfFov - reliefMarginZ;
+    const maxCamZ = Math.max(0.5, Math.min(maxCamZForH, maxCamZForW));
+    return this.baseCameraZ / maxCamZ;
   }
 
   clampTarget() {
     const w = Math.max(1, this.container.clientWidth || window.innerWidth);
     const h = Math.max(1, this.container.clientHeight || window.innerHeight);
-    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
-    const visH = 2 * Math.tan(vFov / 2) * (this.baseCameraZ / Math.max(0.3, this.targetZoom));
-    const visW = visH * (w / h);
-    const maxX = Math.max(0, (this.mapWidthWorld - visW) * 0.52 + 0.6);
-    const maxY = Math.max(0.6, (this.mapHeightWorld - visH) * 0.52 + 0.85);
+    const viewAspect = w / h;
+    const minZ = this.computeFitZoom();
+    if (this.targetZoom < minZ) this.targetZoom = minZ;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+    const zCam = this.baseCameraZ / this.targetZoom;
+    const visH = 2 * tanHalfFov * (zCam + 0.24);
+    const visW = visH * viewAspect;
+    const edgeMargin = 0.22;
+    const maxX = Math.max(0, (this.mapWidthWorld - visW) * 0.5 - edgeMargin);
+    const maxY = Math.max(0, (this.mapHeightWorld - visH) * 0.5 - edgeMargin);
     this.targetX = Math.max(-maxX, Math.min(maxX, this.targetX));
     this.targetY = Math.max(-maxY, Math.min(maxY, this.targetY));
   }
 
   zoomBy(factor) {
-    const minZ = Math.max(0.42, this.computeFitZoom() * 0.92);
-    this.targetZoom = Math.max(minZ, Math.min(3.4, this.targetZoom * factor));
+    const minZ = this.computeFitZoom();
+    const maxZ = Math.max(minZ * 3.4, 3.4);
+    this.targetZoom = Math.max(minZ, Math.min(maxZ, this.targetZoom * factor));
     this.clampTarget();
   }
 
   recenter() {
     this.targetX = 0;
-    this.targetY = this.getDefaultCenterY();
+    this.targetY = 0;
     this.targetZoom = this.computeFitZoom();
     this.clampTarget();
   }
@@ -387,9 +381,9 @@ export class MapEngine {
     this.rebuildParticles(smokeAnchors);
     this.rebuildBirds();
 
-    // Reset view cleanly inside HUD safe frame
+    // Reset view cleanly at full-bleed cover zoom
     this.targetX = 0;
-    this.targetY = this.getDefaultCenterY();
+    this.targetY = 0;
     this.targetZoom = this.computeFitZoom();
     this.curX = this.targetX;
     this.curY = this.targetY;
@@ -610,6 +604,9 @@ export class MapEngine {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
+    const minZ = this.computeFitZoom();
+    if (this.targetZoom < minZ) this.targetZoom = minZ;
+    if (this.curZoom < minZ) this.curZoom = minZ;
     this.clampTarget();
   }
 
@@ -640,12 +637,14 @@ export class MapEngine {
 
     // Smooth camera pan/zoom damping
     const k = Math.min(1, dt * 8.5);
+    const minZ = this.computeFitZoom();
     this.curX += (this.targetX - this.curX) * k;
     this.curY += (this.targetY - this.curY) * k;
-    this.curZoom += (this.targetZoom - this.curZoom) * k;
+    this.curZoom = Math.max(minZ, this.curZoom + (this.targetZoom - this.curZoom) * k);
 
-    // Subtle living 2.5D tilt parallax from mouse cursor
-    const tiltAmt = this.isDragging ? 0.08 : 0.22;
+    // Subtle living 2.5D tilt parallax — damped when zoomed out so background edges never peek in
+    const zoomMargin = Math.min(1, Math.max(0, (this.curZoom / Math.max(0.1, minZ) - 1) * 1.6));
+    const tiltAmt = (this.isDragging ? 0.04 : 0.16) * (0.28 + 0.72 * zoomMargin);
     const camX = this.curX + this.mouseTiltX * tiltAmt;
     const camY = this.curY - this.mouseTiltY * tiltAmt * 0.7;
     this.camera.position.set(camX, camY, this.baseCameraZ / Math.max(0.45, this.curZoom));
