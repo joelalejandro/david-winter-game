@@ -69,6 +69,12 @@ export class SettingsModal {
               <div class="form-field">
                 <label for="set-hour">${t("settings.hour")}: <span id="set-hour-val">${String(s.manualHour).padStart(2, "0")}:00</span></label>
                 <input id="set-hour" type="range" min="0" max="23" step="1" value="${s.manualHour}" />
+                <div class="inline-btn-row" style="margin-top:6px; gap:4px; flex-wrap:wrap;">
+                  <button type="button" class="parchment-btn ${Number(s.manualHour) === 7 ? "is-primary" : ""}" data-hour-preset="7" style="padding:3px 8px; font-size:0.74rem;">${t("settings.presetDawn")}</button>
+                  <button type="button" class="parchment-btn ${Number(s.manualHour) === 13 ? "is-primary" : ""}" data-hour-preset="13" style="padding:3px 8px; font-size:0.74rem;">${t("settings.presetNoon")}</button>
+                  <button type="button" class="parchment-btn ${Number(s.manualHour) === 19 ? "is-primary" : ""}" data-hour-preset="19" style="padding:3px 8px; font-size:0.74rem;">${t("settings.presetDusk")}</button>
+                  <button type="button" class="parchment-btn ${Number(s.manualHour) === 22 ? "is-primary" : ""}" data-hour-preset="22" style="padding:3px 8px; font-size:0.74rem;">${t("settings.presetNight")}</button>
+                </div>
               </div>
               <div class="form-field">
                 <label for="set-season">${t("settings.season")}</label>
@@ -88,6 +94,7 @@ export class SettingsModal {
                   <option value="fog" ${s.manualCondition === "fog" ? "selected" : ""}>${t("weather.fog")}</option>
                   <option value="rain" ${s.manualCondition === "rain" ? "selected" : ""}>${t("weather.rain")}</option>
                   <option value="snow" ${s.manualCondition === "snow" ? "selected" : ""}>${t("weather.snow")}</option>
+                  <option value="storm" ${s.manualCondition === "storm" ? "selected" : ""}>${t("weather.storm")}</option>
                 </select>
               </div>
             </div>
@@ -170,6 +177,15 @@ export class SettingsModal {
       this.backdropEl.querySelector("#set-hour-val").textContent = `${String(h).padStart(2, "0")}:00`;
       store.updateSettings({ weatherMode: "manual", manualHour: h });
       this.onEnvironmentChange?.();
+    });
+    this.backdropEl.querySelectorAll("[data-hour-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const h = Number(btn.dataset.hourPreset);
+        store.updateSettings({ weatherMode: "manual", manualHour: h });
+        this.onEnvironmentChange?.();
+        audio.playClick();
+        this.render();
+      });
     });
     this.backdropEl.querySelector("#set-season")?.addEventListener("change", (e) => {
       store.updateSettings({ weatherMode: "manual", manualSeason: e.target.value });

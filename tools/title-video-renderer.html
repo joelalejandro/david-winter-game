@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kingdom 3D Flyover Renderer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3C/svg%3E" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      background: #141820;
+    }
+    canvas {
+      display: block;
+      width: 1280px;
+      height: 720px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1280" height="720"></canvas>
+  <script type="module">
+    import * as THREE from "../vendor/three.module.min.js";
+
+    const WIDTH = 1280;
+    const HEIGHT = 720;
+    const WORLD_W = 24.0;
+    const WORLD_D = 18.0;
+    const RELIEF_H = 1.65;
+
+    function uvToWorld(u, v) {
+      return [(u - 0.5) * WORLD_W, (v - 0.5) * WORLD_D];
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
+
+    function lerpVec3(a, b, t) {
+      return new THREE.Vector3(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+    }
+
+    function lerpColor(hexA, hexB, t) {
+      return new THREE.Color(hexA).lerp(new THREE.Color(hexB), t);
+    }
+
+    // 4 curated regional flyover shots strictly INSIDE the Kingdom Map:
+    // Avoids raw edges, top-left title/compass (u<0.24,v<0.28), and bottom-right scale bar (u>0.80,v>0.88).
+    const SHOTS = [
+      {
+        name: "Walled City & Aqueduct (Morning Sun)",
+        fov: 38,
+        camU0: 0.36, camV0: 0.79, camY0: 2.95,
+        camU1: 0.59, camV1: 0.74, camY1: 2.75,
+        tgtU0: 0.49, tgtV0: 0.46, tgtY0: 0.42,
+        tgtU1: 0.56, tgtV1: 0.49, tgtY1: 0.40,
+        sunDir0: [-0.62, 0.58, 0.52], sunDir1: [-0.46, 0.66, 0.58],
+        sunCol0: 0xffe4b8, sunCol1: 0xfff0d4,
+        ambCol0: 0x708090, ambCol1: 0x788a9c,
+        fogCol0: 0xe2d5be, fogCol1: 0xd4dde6,
+        fogDen0: 0.030, fogDen1: 0.025,
+        skyTop0: 0x4b749e, skyTop1: 0x3d6d9c,
+        skyHor0: 0xf1dbb9, skyHor1: 0xe2eaee,
+        lantern0: 0.16, lantern1: 0.08,
+        cloud0: 0.12, cloud1: 0.10,
+        snow: 0.0, fireflies: 0.0, birds: 1.0,
+        gradeSat: 1.06, gradeCon: 1.04, gradeExp: 1.04,
+      },
+      {
+        name: "Mystical Castles & Christmas Peaks (Alpine Winter)",
+        fov: 38,
+        camU0: 0.36, camV0: 0.43, camY0: 2.75,
+        camU1: 0.69, camV1: 0.41, camY1: 2.62,
+        tgtU0: 0.50, tgtV0: 0.21, tgtY0: 0.65,
+        tgtU1: 0.66, tgtV1: 0.20, tgtY1: 0.60,
+        sunDir0: [0.58, 0.52, 0.62], sunDir1: [0.42, 0.58, 0.69],
+        sunCol0: 0xf0f6ff, sunCol1: 0xe4f0ff,
+        ambCol0: 0x7a8ea8, ambCol1: 0x7489a4,
+        fogCol0: 0xdbe6f2, fogCol1: 0xd3e0ef,
+        fogDen0: 0.034, fogDen1: 0.034,
+        skyTop0: 0x51739a, skyTop1: 0x47688f,
+        skyHor0: 0xe1ecf6, skyHor1: 0xd8e5f2,
+        lantern0: 0.42, lantern1: 0.68,
+        cloud0: 0.10, cloud1: 0.12,
+        snow: 1.0, fireflies: 0.0, birds: 0.0,
+        gradeSat: 1.00, gradeCon: 1.05, gradeExp: 1.04,
+      },
+      {
+        name: "The Shires, Windmills & Walled Ramparts (Spring Afternoon)",
+        fov: 36,
+        camU0: 0.15, camV0: 0.72, camY0: 2.65,
+        camU1: 0.24, camV1: 0.86, camY1: 2.45,
+        tgtU0: 0.36, tgtV0: 0.58, tgtY0: 0.36,
+        tgtU1: 0.44, tgtV1: 0.58, tgtY1: 0.34,
+        sunDir0: [-0.66, 0.62, 0.42], sunDir1: [-0.56, 0.60, 0.56],
+        sunCol0: 0xfff2d8, sunCol1: 0xffe6bc,
+        ambCol0: 0x758b7e, ambCol1: 0x748790,
+        fogCol0: 0xdee4d8, fogCol1: 0xe8dcc4,
+        fogDen0: 0.028, fogDen1: 0.028,
+        skyTop0: 0x4a7ea8, skyTop1: 0x4c779e,
+        skyHor0: 0xe6eae0, skyHor1: 0xf1ddbe,
+        lantern0: 0.06, lantern1: 0.12,
+        cloud0: 0.14, cloud1: 0.12,
+        snow: 0.0, fireflies: 0.0, birds: 1.0,
+        gradeSat: 1.08, gradeCon: 1.03, gradeExp: 1.05,
+      },
+      {
+        name: "Autumn Woods, Abbey & Twilight Harbor (Golden Hour -> Dusk)",
+        fov: 36,
+        camU0: 0.55, camV0: 0.48, camY0: 2.75,
+        camU1: 0.56, camV1: 0.79, camY1: 2.55,
+        tgtU0: 0.73, tgtV0: 0.31, tgtY0: 0.48,
+        tgtU1: 0.72, tgtV1: 0.59, tgtY1: 0.32,
+        sunDir0: [-0.72, 0.46, 0.52], sunDir1: [-0.72, 0.34, 0.60],
+        sunCol0: 0xffc684, sunCol1: 0xaabbe6,
+        ambCol0: 0x7a6570, ambCol1: 0x4c5d86,
+        fogCol0: 0xcd9b7c, fogCol1: 0x4c5b7d,
+        fogDen0: 0.030, fogDen1: 0.034,
+        skyTop0: 0x424d7a, skyTop1: 0x1d2b4c,
+        skyHor0: 0xe49d6e, skyHor1: 0x566489,
+        lantern0: 0.58, lantern1: 1.15,
+        cloud0: 0.10, cloud1: 0.08,
+        snow: 0.0, fireflies: 1.0, birds: 0.2,
+        gradeSat: 1.12, gradeCon: 1.06, gradeExp: 1.06,
+      },
+    ];
+
+    const TERRAIN_VERT = `
+      uniform sampler2D uSculpt;
+      uniform float uReliefH;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      varying float vElev;
+
+      void main() {
+        vUv = uv;
+        float h = texture2D(uSculpt, uv).r;
+        vElev = h;
+        vec3 pos = position;
+        // PlaneGeometry rotated -PI/2 around X puts local +Z along world +Y
+        pos.z = h * uReliefH;
+        vec4 wp = modelMatrix * vec4(pos, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `;
+
+    const TERRAIN_FRAG = `
+      precision highp float;
+      uniform sampler2D uMap;
+      uniform sampler2D uSculpt;
+      uniform vec2 uTexelSize;
+      uniform float uReliefH;
+      uniform float uTime;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform vec3 uAmbientColor;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform float uLanternStrength;
+      uniform float uCloudStrength;
+      uniform float uGradeSat;
+      uniform float uGradeCon;
+      uniform float uGradeExp;
+
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      varying float vElev;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p *= 2.04;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      vec3 calcNormal(vec2 uv) {
+        vec2 e = uTexelSize * 1.45;
+        float hL = texture2D(uSculpt, uv - vec2(e.x, 0.0)).r * uReliefH;
+        float hR = texture2D(uSculpt, uv + vec2(e.x, 0.0)).r * uReliefH;
+        float hD = texture2D(uSculpt, uv - vec2(0.0, e.y)).r * uReliefH;
+        float hU = texture2D(uSculpt, uv + vec2(0.0, e.y)).r * uReliefH;
+        float dx = (2.0 * e.x) * 24.0;
+        float dz = (2.0 * e.y) * 18.0;
+        return normalize(vec3((hL - hR) / dx, 1.0, (hU - hD) / dz));
+      }
+
+      float calcShadow(vec2 uv, float h0, vec3 sunDir) {
+        vec2 stepUv = normalize(sunDir.xz + vec2(1e-5)) * vec2(0.0085, -0.0085 * (24.0 / 18.0));
+        float stepH = max(0.06, sunDir.y) * 0.22;
+        float occ = 0.0;
+        for (int i = 1; i <= 8; i++) {
+          float fi = float(i);
+          vec2 suv = clamp(uv + stepUv * fi, 0.001, 0.999);
+          float sh = texture2D(uSculpt, suv).r * uReliefH;
+          float rayH = h0 + stepH * fi * 0.55;
+          if (sh > rayH) {
+            occ = max(occ, clamp((sh - rayH) * 1.4, 0.0, 1.0) * (1.0 - fi / 10.0));
+          }
+        }
+        return 1.0 - occ * 0.52;
+      }
+
+      void main() {
+        vec3 sc = texture2D(uSculpt, vUv).rgb;
+        float water = sc.g;
+        float glow = sc.b;
+
+        // Animated water ripple distortion
+        vec2 sUv = vUv;
+        float ripple = 0.0;
+        if (water > 0.05) {
+          float w1 = sin(vUv.y * 165.0 + uTime * 2.2 + sin(vUv.x * 75.0 + uTime * 1.5)) * 0.5 + 0.5;
+          float w2 = sin(vUv.x * 130.0 - uTime * 1.8 + cos(vUv.y * 92.0 + uTime * 1.2)) * 0.5 + 0.5;
+          ripple = w1 * 0.58 + w2 * 0.42;
+          vec2 off = vec2(
+            sin(vUv.y * 110.0 + uTime * 2.0),
+            cos(vUv.x * 98.0 - uTime * 1.6)
+          ) * 0.0012 * water;
+          sUv = clamp(vUv + off, 0.001, 0.999);
+        }
+
+        vec3 albedo = texture2D(uMap, sUv).rgb;
+        vec3 N = calcNormal(vUv);
+        vec3 L = normalize(uSunDir);
+        vec3 V = normalize(cameraPosition - vWorldPos);
+
+        // Directional relief shading & ray-marched heightmap shadows
+        float ndl = max(0.0, dot(N, L));
+        float shadow = calcShadow(vUv, vElev * uReliefH, L);
+        vec3 sunLight = uSunColor * (0.34 + 0.88 * ndl * shadow);
+
+        // Soft drifting cloud shadows
+        float cNoise = fbm(vUv * vec2(4.5, 3.2) + vec2(uTime * 0.025, uTime * 0.011));
+        float cShad = smoothstep(0.45, 0.82, cNoise) * uCloudStrength;
+        sunLight *= (1.0 - cShad);
+
+        // Hemisphere ambient lift so valleys & cartography stay lush and legible
+        float hemi = 0.5 + 0.5 * N.y;
+        vec3 ambient = uAmbientColor * mix(0.62, 1.08, hemi);
+
+        vec3 col = albedo * (ambient + sunLight);
+
+        // Subtle sunlit rim / aerial elevation polish on peaks
+        float ridgeGlow = pow(clamp(1.0 - max(0.0, dot(N, V)), 0.0, 1.0), 3.0) * smoothstep(0.45, 0.92, vElev);
+        col += uSunColor * ridgeGlow * 0.14;
+
+        // Water Fresnel sky tint + bright specular glints
+        if (water > 0.06) {
+          vec3 Nw = normalize(vec3((ripple - 0.5) * 0.18, 1.0, (cos(vUv.x * 110.0 - uTime * 1.9) * 0.09)));
+          vec3 H = normalize(L + V);
+          float spec = pow(max(0.0, dot(Nw, H)), 38.0) * water;
+          float fres = pow(1.0 - max(0.0, dot(Nw, V)), 3.2) * water;
+          vec3 skyRef = mix(uFogColor, uSunColor, 0.25);
+          col = mix(col, skyRef, fres * 0.42);
+          col += uSunColor * spec * 1.25;
+        }
+
+        // Warm flickering village lanterns / cottage windows (5-tap soft halo)
+        if (uLanternStrength > 0.02) {
+          float gSum = glow * 0.40;
+          vec2 gOff = uTexelSize * 3.0;
+          gSum += texture2D(uSculpt, vUv + vec2(gOff.x, 0.0)).b * 0.15;
+          gSum += texture2D(uSculpt, vUv - vec2(gOff.x, 0.0)).b * 0.15;
+          gSum += texture2D(uSculpt, vUv + vec2(0.0, gOff.y)).b * 0.15;
+          gSum += texture2D(uSculpt, vUv - vec2(0.0, gOff.y)).b * 0.15;
+          float flicker = 0.84 + 0.16 * sin(uTime * 5.2 + vUv.x * 120.0 + vUv.y * 88.0);
+          vec3 warm = vec3(1.0, 0.72, 0.28);
+          col += warm * gSum * uLanternStrength * flicker * 0.95;
+        }
+
+        // Distance exponential atmospheric fog + gentle border fade into sky mist
+        float dist = length(cameraPosition - vWorldPos);
+        float fogAmt = 1.0 - exp(-pow(max(0.0, dist - 2.2) * uFogDensity, 1.55));
+        float edgeDist = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
+        float edgeFade = 1.0 - smoothstep(0.0, 0.06, edgeDist);
+        col = mix(col, uFogColor, clamp(max(fogAmt, edgeFade * 0.92), 0.0, 0.94));
+
+        // Gentle cinematic color grading
+        col *= uGradeExp;
+        float luma = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(vec3(luma), col, uGradeSat);
+        col = (col - 0.5) * uGradeCon + 0.5;
+
+        // Subtle cinema edge vignette
+        vec2 scUv = gl_FragCoord.xy / vec2(1280.0, 720.0);
+        float vig = 1.0 - smoothstep(0.55, 1.05, length((scUv - 0.5) * vec2(1.22, 1.32)));
+        col *= mix(0.76, 1.0, vig);
+
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    `;
+
+    const SKY_VERT = `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const SKY_FRAG = `
+      precision highp float;
+      uniform vec3 uTopColor;
+      uniform vec3 uHorColor;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform float uTime;
+      uniform float uIsDusk;
+      varying vec3 vDir;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p *= 2.02;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y * 1.15 + 0.08, 0.0, 1.0);
+        vec3 col = mix(uHorColor, uTopColor, pow(h, 0.62));
+
+        // Soft painted horizon clouds
+        if (d.y > -0.02) {
+          vec2 cuv = d.xz / max(0.14, d.y + 0.16) * 1.45 + vec2(uTime * 0.014, 0.0);
+          float cl = smoothstep(0.46, 0.80, fbm(cuv));
+          float fade = smoothstep(-0.02, 0.18, d.y) * smoothstep(0.95, 0.35, d.y);
+          vec3 cloudCol = mix(uHorColor, vec3(1.0, 0.96, 0.90), 0.55 - uIsDusk * 0.25);
+          col = mix(col, cloudCol, cl * fade * 0.52);
+        }
+
+        // Solar glow halo
+        float sunDot = max(0.0, dot(d, normalize(uSunDir)));
+        col += uSunColor * pow(sunDot, 16.0) * 0.42;
+        col += uSunColor * pow(sunDot, 220.0) * 0.85;
+
+        // Subtle twilight stars
+        if (uIsDusk > 0.2 && d.y > 0.08) {
+          vec2 suv = floor(d.xz / max(0.1, d.y) * 160.0);
+          float st = hash(suv);
+          if (st > 0.9965) {
+            float tw = 0.6 + 0.4 * sin(uTime * 3.0 + st * 400.0);
+            col += vec3(0.95, 0.96, 1.0) * smoothstep(0.2, 0.95, uIsDusk) * tw * 0.85;
+          }
+        }
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const canvas = document.getElementById("c");
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(WIDTH, HEIGHT, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, WIDTH / HEIGHT, 0.1, 160);
+
+    let terrainMat = null;
+    let skyMat = null;
+    let skyMesh = null;
+    let sculptImgData = null;
+    let sculptW = 0;
+    let sculptH = 0;
+    let smokeSystem = null;
+    let smokeMeta = [];
+    let snowSystem = null;
+    let snowMeta = [];
+    let fireflySystem = null;
+    let fireflyMeta = [];
+    let birdGroup = new THREE.Group();
+
+    function sampleHeightUV(u, v) {
+      if (!sculptImgData) return 0.3;
+      const x = Math.max(0, Math.min(sculptW - 1, Math.round(u * (sculptW - 1))));
+      const y = Math.max(0, Math.min(sculptH - 1, Math.round(v * (sculptH - 1))));
+      return (sculptImgData[(y * sculptW + x) * 4] / 255.0) * RELIEF_H;
+    }
+
+    function createSoftDotTexture() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.45, "rgba(255,255,255,0.5)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function initParticles(dotTex) {
+      // Chimney smoke plumes over key villages
+      const anchors = [
+        [0.49, 0.56], [0.54, 0.59], [0.58, 0.53], [0.61, 0.62], [0.44, 0.60],
+        [0.64, 0.12], [0.69, 0.11], [0.73, 0.15],
+        [0.74, 0.80], [0.81, 0.77], [0.66, 0.85],
+        [0.19, 0.35], [0.38, 0.29],
+      ];
+      smokeMeta = [];
+      for (const [u, v] of anchors) {
+        const [wx, wz] = uvToWorld(u, v);
+        const wy = sampleHeightUV(u, v) + 0.08;
+        for (let i = 0; i < 8; i++) {
+          smokeMeta.push({
+            ox: wx, oy: wy, oz: wz,
+            phase: i / 8 + Math.random() * 0.15,
+            speed: 0.16 + Math.random() * 0.08,
+            driftX: 0.35 + Math.random() * 0.22,
+            driftZ: -0.18 + Math.random() * 0.16,
+          });
+        }
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(smokeMeta.length * 3), 3));
+      const sMat = new THREE.PointsMaterial({
+        color: 0xf4eee2,
+        size: 0.42,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+        map: dotTex,
+      });
+      smokeSystem = new THREE.Points(sGeo, sMat);
+      scene.add(smokeSystem);
+
+      // 3D Snowflakes for Shot 1 (Alpine Winter)
+      snowMeta = [];
+      for (let i = 0; i < 420; i++) {
+        snowMeta.push({
+          x: (Math.random() - 0.5) * 18.0,
+          y: 0.8 + Math.random() * 6.5,
+          z: -9.2 + Math.random() * 10.5,
+          speed: 0.55 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+      const snGeo = new THREE.BufferGeometry();
+      snGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(snowMeta.length * 3), 3));
+      const snMat = new THREE.PointsMaterial({
+        color: 0xf8fbff,
+        size: 0.12,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        map: dotTex,
+      });
+      snowSystem = new THREE.Points(snGeo, snMat);
+      scene.add(snowSystem);
+
+      // Golden twilight fireflies/motes for Shot 3 (Dusk Harbor)
+      fireflyMeta = [];
+      for (let i = 0; i < 140; i++) {
+        const u = 0.48 + Math.random() * 0.42;
+        const v = 0.32 + Math.random() * 0.56;
+        const [wx, wz] = uvToWorld(u, v);
+        fireflyMeta.push({
+          ox: wx,
+          oy: sampleHeightUV(u, v) + 0.15 + Math.random() * 0.65,
+          oz: wz,
+          phase: Math.random() * Math.PI * 2,
+          amp: 0.18 + Math.random() * 0.25,
+        });
+      }
+      const fGeo = new THREE.BufferGeometry();
+      fGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(fireflyMeta.length * 3), 3));
+      const fMat = new THREE.PointsMaterial({
+        color: 0xffd56a,
+        size: 0.18,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        map: dotTex,
+      });
+      fireflySystem = new THREE.Points(fGeo, fMat);
+      scene.add(fireflySystem);
+
+      // Gliding birds
+      const birdMat = new THREE.LineBasicMaterial({ color: 0x2f2318, transparent: true, opacity: 0.55 });
+      for (let i = 0; i < 9; i++) {
+        const pts = [
+          new THREE.Vector3(-0.18, 0.06, 0),
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0.18, 0.06, 0),
+        ];
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), birdMat);
+        line.userData = {
+          cx: (Math.random() - 0.5) * 14,
+          cz: (Math.random() - 0.5) * 10,
+          rx: 1.8 + Math.random() * 2.5,
+          rz: 1.2 + Math.random() * 1.9,
+          y: 2.1 + Math.random() * 1.2,
+          speed: 0.24 + Math.random() * 0.2,
+          phase: Math.random() * Math.PI * 2,
+        };
+        birdGroup.add(line);
+      }
+      scene.add(birdGroup);
+    }
+
+    async function init() {
+      const loader = new THREE.TextureLoader();
+      const loadTex = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
+      const [mapTex, sculptTex] = await Promise.all([
+        loadTex("/_kingdom_hires.jpg"),
+        loadTex("/_kingdom_sculpt.png"),
+      ]);
+
+      mapTex.colorSpace = THREE.SRGBColorSpace;
+      mapTex.minFilter = THREE.LinearMipmapLinearFilter;
+      mapTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+      sculptTex.minFilter = THREE.LinearFilter;
+      sculptTex.magFilter = THREE.LinearFilter;
+      sculptTex.wrapS = THREE.ClampToEdgeWrapping;
+      sculptTex.wrapT = THREE.ClampToEdgeWrapping;
+
+      // Read sculpt height pixels on an offscreen canvas for 3D particle anchoring
+      const scImg = sculptTex.image;
+      sculptW = scImg.width;
+      sculptH = scImg.height;
+      const off = document.createElement("canvas");
+      off.width = sculptW;
+      off.height = sculptH;
+      const octx = off.getContext("2d");
+      octx.drawImage(scImg, 0, 0);
+      sculptImgData = octx.getImageData(0, 0, sculptW, sculptH).data;
+
+      const geo = new THREE.PlaneGeometry(WORLD_W, WORLD_D, 256, 192);
+      terrainMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: mapTex },
+          uSculpt: { value: sculptTex },
+          uTexelSize: { value: new THREE.Vector2(1 / sculptW, 1 / sculptH) },
+          uReliefH: { value: RELIEF_H },
+          uTime: { value: 0 },
+          uSunDir: { value: new THREE.Vector3(-0.6, 0.55, 0.5).normalize() },
+          uSunColor: { value: new THREE.Color(0xffe8c2) },
+          uAmbientColor: { value: new THREE.Color(0x5c6f82) },
+          uFogColor: { value: new THREE.Color(0xd9cbb6) },
+          uFogDensity: { value: 0.03 },
+          uLanternStrength: { value: 0.1 },
+          uCloudStrength: { value: 0.15 },
+          uGradeSat: { value: 1.05 },
+          uGradeCon: { value: 1.05 },
+          uGradeExp: { value: 1.02 },
+        },
+        vertexShader: TERRAIN_VERT,
+        fragmentShader: TERRAIN_FRAG,
+      });
+
+      const terrain = new THREE.Mesh(geo, terrainMat);
+      terrain.rotation.x = -Math.PI / 2;
+      scene.add(terrain);
+
+      skyMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTopColor: { value: new THREE.Color(0x4b749e) },
+          uHorColor: { value: new THREE.Color(0xeed4af) },
+          uSunDir: { value: new THREE.Vector3(-0.6, 0.55, 0.5).normalize() },
+          uSunColor: { value: new THREE.Color(0xffe8c2) },
+          uTime: { value: 0 },
+          uIsDusk: { value: 0 },
+        },
+        vertexShader: SKY_VERT,
+        fragmentShader: SKY_FRAG,
+        side: THREE.BackSide,
+        depthWrite: false,
+      });
+      skyMesh = new THREE.Mesh(new THREE.SphereGeometry(95, 32, 24), skyMat);
+      scene.add(skyMesh);
+
+      initParticles(createSoftDotTexture());
+      window.__RENDERER_READY__ = true;
+    }
+
+    window.renderShotFrame = function renderShotFrame(shotIdx, progress, timeSec) {
+      if (!terrainMat || !skyMat) return false;
+      const s = SHOTS[shotIdx % SHOTS.length];
+      const t = easeInOutSine(Math.max(0, Math.min(1, progress)));
+
+      const [c0x, c0z] = uvToWorld(s.camU0, s.camV0);
+      const [c1x, c1z] = uvToWorld(s.camU1, s.camV1);
+      const [t0x, t0z] = uvToWorld(s.tgtU0, s.tgtV0);
+      const [t1x, t1z] = uvToWorld(s.tgtU1, s.tgtV1);
+
+      const camPos = lerpVec3([c0x, s.camY0, c0z], [c1x, s.camY1, c1z], t);
+      // Slight gentle arc in flight
+      camPos.y += Math.sin(t * Math.PI) * 0.14;
+      const tgtPos = lerpVec3([t0x, s.tgtY0, t0z], [t1x, s.tgtY1, t1z], t);
+
+      camera.fov = s.fov;
+      camera.updateProjectionMatrix();
+      camera.position.copy(camPos);
+      camera.lookAt(tgtPos);
+      skyMesh.position.copy(camPos);
+
+      const sunDir = lerpVec3(s.sunDir0, s.sunDir1, t).normalize();
+      const sunCol = lerpColor(s.sunCol0, s.sunCol1, t);
+      const ambCol = lerpColor(s.ambCol0, s.ambCol1, t);
+      const fogCol = lerpColor(s.fogCol0, s.fogCol1, t);
+      const skyTop = lerpColor(s.skyTop0, s.skyTop1, t);
+      const skyHor = lerpColor(s.skyHor0, s.skyHor1, t);
+
+      terrainMat.uniforms.uTime.value = timeSec;
+      terrainMat.uniforms.uSunDir.value.copy(sunDir);
+      terrainMat.uniforms.uSunColor.value.copy(sunCol);
+      terrainMat.uniforms.uAmbientColor.value.copy(ambCol);
+      terrainMat.uniforms.uFogColor.value.copy(fogCol);
+      terrainMat.uniforms.uFogDensity.value = lerp(s.fogDen0, s.fogDen1, t);
+      terrainMat.uniforms.uLanternStrength.value = lerp(s.lantern0, s.lantern1, t);
+      terrainMat.uniforms.uCloudStrength.value = lerp(s.cloud0, s.cloud1, t);
+      terrainMat.uniforms.uGradeSat.value = s.gradeSat;
+      terrainMat.uniforms.uGradeCon.value = s.gradeCon;
+      terrainMat.uniforms.uGradeExp.value = s.gradeExp;
+
+      skyMat.uniforms.uTime.value = timeSec;
+      skyMat.uniforms.uTopColor.value.copy(skyTop);
+      skyMat.uniforms.uHorColor.value.copy(skyHor);
+      skyMat.uniforms.uSunDir.value.copy(sunDir);
+      skyMat.uniforms.uSunColor.value.copy(sunCol);
+      skyMat.uniforms.uIsDusk.value = shotIdx === 3 ? lerp(0.18, 0.92, t) : 0.0;
+
+      // Update smoke plumes deterministically
+      if (smokeSystem) {
+        const attr = smokeSystem.geometry.getAttribute("position");
+        for (let i = 0; i < smokeMeta.length; i++) {
+          const m = smokeMeta[i];
+          const p = (m.phase + timeSec * m.speed) % 1.0;
+          attr.setXYZ(
+            i,
+            m.ox + p * m.driftX * 1.4 + Math.sin(timeSec * 1.2 + i) * 0.12 * p,
+            m.oy + p * 0.95,
+            m.oz + p * m.driftZ * 1.4
+          );
+        }
+        attr.needsUpdate = true;
+      }
+
+      // Update snow deterministically
+      if (snowSystem) {
+        snowSystem.material.opacity = s.snow * 0.78;
+        snowSystem.visible = s.snow > 0.01;
+        if (snowSystem.visible) {
+          const attr = snowSystem.geometry.getAttribute("position");
+          for (let i = 0; i < snowMeta.length; i++) {
+            const m = snowMeta[i];
+            const y = 7.2 - ((7.2 - m.y + timeSec * m.speed) % 6.8);
+            const x = m.x + Math.sin(timeSec * 0.9 + m.phase) * 0.45;
+            attr.setXYZ(i, x, y, m.z);
+          }
+          attr.needsUpdate = true;
+        }
+      }
+
+      // Update twilight fireflies
+      if (fireflySystem) {
+        fireflySystem.material.opacity = s.fireflies * lerp(0.25, 0.85, t);
+        fireflySystem.visible = s.fireflies > 0.01;
+        if (fireflySystem.visible) {
+          const attr = fireflySystem.geometry.getAttribute("position");
+          for (let i = 0; i < fireflyMeta.length; i++) {
+            const m = fireflyMeta[i];
+            attr.setXYZ(
+              i,
+              m.ox + Math.sin(timeSec * 0.8 + m.phase) * m.amp,
+              m.oy + Math.cos(timeSec * 1.1 + m.phase * 1.3) * 0.12,
+              m.oz + Math.sin(timeSec * 0.65 + m.phase * 0.8) * m.amp
+            );
+          }
+          attr.needsUpdate = true;
+        }
+      }
+
+      // Update gliding birds
+      birdGroup.visible = s.birds > 0.05;
+      if (birdGroup.visible) {
+        for (const b of birdGroup.children) {
+          const d = b.userData;
+          const a = timeSec * d.speed + d.phase;
+          b.position.set(
+            d.cx + Math.cos(a) * d.rx,
+            d.y + Math.sin(a * 2.0) * 0.12,
+            d.cz + Math.sin(a) * d.rz
+          );
+          b.rotation.y = -a;
+          const flap = Math.sin(timeSec * 7.5 + d.phase) * 0.06;
+          const pos = b.geometry.getAttribute("position");
+          pos.setY(0, 0.05 + flap);
+          pos.setY(2, 0.05 + flap);
+          pos.needsUpdate = true;
+        }
+      }
+
+      renderer.render(scene, camera);
+      return true;
+    };
+
+    init().catch((err) => {
+      console.error("Failed to initialize title video renderer:", err);
+      window.__RENDERER_ERROR__ = String(err);
+    });
+  </script>
+</body>
+</html>

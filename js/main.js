@@ -75,7 +75,6 @@ class CottageQuestApp {
         this.syncEnvironment();
       },
       onBackupImported: () => {
-        this.titleScene.buildVillage();
         this.refreshHudAndPins();
         if (this.currentView === "folio") this.folioView.refresh();
       },
@@ -124,8 +123,7 @@ class CottageQuestApp {
         if (this.currentView === "folio") this.folioView.refresh();
       });
 
-      // Set up Title Screen with sketches & initial weather immediately, then refresh live weather
-      this.titleScene.setSketches(this.db.sketches || []);
+      // Set up Title Screen with initial weather immediately, then refresh live weather
       this.syncEnvironment();
       this.updateLocalizedText();
       this.titleScene.start();
@@ -316,7 +314,6 @@ class CottageQuestApp {
 
     if (viewName === "title") {
       this.mapEngine?.stop();
-      this.titleScene.buildVillage();
       this.titleScene.start();
     } else if (viewName === "folio") {
       this.titleScene.stop();

@@ -240,6 +240,28 @@ def optimize_map_and_fx(src_path: Path, slug: str, biome: str = "kingdom") -> tu
     glow *= (1.0 - water) * (1.0 - corner_mask) * (1.0 - scale_mask) * edge
     glow = box_blur_2d(glow, 1)
     glow = np.clip(glow * 2.1, 0.0, 1.0)
+    if slug == "kingdom":
+        # Restrict night lantern glow on the Kingdom Map to populated settlements
+        # so yellow wheat fields and orange autumn forests stay cool moonlit indigo.
+        settlement_zones = [
+            (0.555, 0.585, 0.165, 0.145, 1.00),  # Central Walled City
+            (0.820, 0.690, 0.120, 0.120, 0.95),  # East Town / Plate / Harbor
+            (0.635, 0.890, 0.075, 0.055, 0.95),  # Seaside Boardwalk
+            (0.900, 0.800, 0.070, 0.060, 0.90),  # Grand Tour
+            (0.685, 0.120, 0.085, 0.050, 1.00),  # Christmas Village & Winterville
+            (0.590, 0.200, 0.025, 0.022, 0.85),  # Christmas Ornaments cottage
+            (0.495, 0.145, 0.036, 0.042, 0.90),  # Mystical Castles
+            (0.180, 0.340, 0.035, 0.036, 0.85),  # King Arthur Castle
+            (0.070, 0.415, 0.026, 0.026, 0.80),  # Welsh Cottage
+            (0.280, 0.230, 0.052, 0.032, 0.85),  # Irish Cottages
+            (0.380, 0.285, 0.022, 0.026, 0.85),  # Haunted House (tight)
+            (0.835, 0.225, 0.024, 0.032, 0.85),  # Churches & Chapels
+            (0.295, 0.930, 0.040, 0.030, 0.80),  # West Country cottages
+        ]
+        s_mask = np.zeros((fx_h, fx_w), dtype=np.float32)
+        for cx, cy, sx, sy, wt in settlement_zones:
+            s_mask += wt * np.exp(-0.5 * (((xn - cx) / sx) ** 2 + ((yn - cy) / sy) ** 2)).astype(np.float32)
+        glow = np.power(glow, 1.3) * np.clip(s_mask, 0.0, 1.0)
 
     fx_rgb = np.stack([height, water, glow], axis=-1)
     fx_u8 = np.clip(fx_rgb * 255.0, 0, 255).astype(np.uint8)

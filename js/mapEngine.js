@@ -1,11 +1,17 @@
 /* Three.js 2.5D Living Cartography Engine
  * - Displaced relief mesh from *-fx.png (R=height, G=water, B=warm village lights)
- * - Custom GLSL water shimmer, moving cloud shadows, day/golden-hour/night lighting & flickering lanterns
- * - 3D particle systems: chimney smoke plumes over collected pieces, snow/petals/leaves/fireflies & gliding birds
- * - Smooth pan/zoom/tilt-parallax + cinematic dive transition
+ * - Astronomical day/dawn/golden/twilight/night GLSL shader with:
+ *   - Relief normal mapping & 4-step directional sun cast shadows
+ *   - Silvery moonlight relief & midnight indigo grading (labels stay legible)
+ *   - Animated living water ripples, raindrop rings, sun/moon speculars & starlight shimmer
+ *   - 5-tap warm flickering village lantern halos at dusk & night
+ *   - Drifting cloud shadows, animated valley mist/fog, rain wetness & storm sheet-lightning
+ * - 3D particle systems: chimney smoke, snow/petals/leaves/fireflies, falling rain streaks & gliding birds
+ * - Smooth pan/zoom/tilt-parallax + full-bleed cover clamping
  */
 
 import * as THREE from "../vendor/three.module.min.js";
+import { buildMapShaderProfile } from "./weather.js";
 
 const VERTEX_SHADER = `
   uniform sampler2D uFx;
@@ -24,14 +30,40 @@ const VERTEX_SHADER = `
 `;
 
 const FRAGMENT_SHADER = `
+  precision highp float;
+
   uniform sampler2D uMap;
   uniform sampler2D uFx;
+  uniform vec2 uTexelSize;
+  uniform float uRelief;
   uniform float uTime;
+
+  uniform vec3 uSunDir;
+  uniform vec3 uMoonDir;
+  uniform vec3 uSunColor;
+  uniform vec3 uMoonColor;
+  uniform vec3 uAmbientColor;
+
   uniform float uDayFactor;
   uniform float uNightFactor;
   uniform float uGoldenFactor;
-  uniform float uCloudCover;
-  uniform float uIsWinter;
+  uniform float uTwilightFactor;
+
+  uniform vec3 uWaterTint;
+  uniform vec3 uWaterSpecColor;
+  uniform vec3 uLanternColor;
+  uniform float uLanternStrength;
+
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  uniform vec3 uVignetteColor;
+  uniform float uVignetteStrength;
+
+  uniform float uCloudShadow;
+  uniform float uStarReflect;
+  uniform float uRainWetness;
+  uniform float uStormFactor;
+
   varying vec2 vUv;
   varying float vHeight;
 
@@ -61,70 +93,180 @@ const FRAGMENT_SHADER = `
     return v;
   }
 
+  vec3 sampleReliefNormal(vec2 uv) {
+    vec2 e = uTexelSize * 1.6;
+    float hL = texture2D(uFx, clamp(uv - vec2(e.x, 0.0), 0.001, 0.999)).r;
+    float hR = texture2D(uFx, clamp(uv + vec2(e.x, 0.0), 0.001, 0.999)).r;
+    float hD = texture2D(uFx, clamp(uv - vec2(0.0, e.y), 0.001, 0.999)).r;
+    float hU = texture2D(uFx, clamp(uv + vec2(0.0, e.y), 0.001, 0.999)).r;
+    float s = uRelief * 3.8;
+    return normalize(vec3((hL - hR) * s, (hD - hU) * s, 1.0));
+  }
+
+  float calcCastShadow(vec2 uv, float h0, vec3 sunDir) {
+    vec2 dir2 = sunDir.xy;
+    float len2 = length(dir2);
+    if (len2 < 0.001) return 1.0;
+    vec2 stepUv = (dir2 / len2) * 0.011;
+    float risePerStep = max(0.08, sunDir.z) * 0.065;
+    float occ = 0.0;
+    for (int i = 1; i <= 4; i++) {
+      float fi = float(i);
+      vec2 suv = clamp(uv + stepUv * fi, 0.001, 0.999);
+      float sh = texture2D(uFx, suv).r;
+      float rayH = h0 + risePerStep * fi;
+      if (sh > rayH) {
+        occ = max(occ, clamp((sh - rayH) * 2.6, 0.0, 1.0) * (1.0 - fi * 0.2));
+      }
+    }
+    return 1.0 - occ * 0.34;
+  }
+
   void main() {
     vec4 fx = texture2D(uFx, vUv);
     float water = fx.g;
     float glowMask = fx.b;
 
-    // Gentle living water ripple distortion & specular shimmer
+    // Animated living water ripple distortion (+ concentric raindrop rings when raining)
     vec2 sampleUv = vUv;
     float ripple = 0.0;
+    float rainRing = 0.0;
     if (water > 0.05) {
-      float w1 = sin(vUv.y * 120.0 + uTime * 2.1 + sin(vUv.x * 55.0 + uTime * 1.4)) * 0.5 + 0.5;
-      float w2 = sin(vUv.x * 95.0 - uTime * 1.7 + cos(vUv.y * 70.0 + uTime * 1.1)) * 0.5 + 0.5;
-      ripple = (w1 * 0.6 + w2 * 0.4);
+      float w1 = sin(vUv.y * 124.0 + uTime * 2.1 + sin(vUv.x * 58.0 + uTime * 1.4)) * 0.5 + 0.5;
+      float w2 = sin(vUv.x * 98.0 - uTime * 1.7 + cos(vUv.y * 74.0 + uTime * 1.1)) * 0.5 + 0.5;
+      ripple = (w1 * 0.58 + w2 * 0.42);
       vec2 offset = vec2(
-        sin(vUv.y * 85.0 + uTime * 1.9),
-        cos(vUv.x * 78.0 - uTime * 1.5)
-      ) * 0.0014 * water;
+        sin(vUv.y * 88.0 + uTime * 1.9),
+        cos(vUv.x * 80.0 - uTime * 1.5)
+      ) * (0.0013 + uRainWetness * 0.0007) * water;
       sampleUv = clamp(vUv + offset, 0.001, 0.999);
+
+      if (uRainWetness > 0.08) {
+        vec2 cell = floor(vUv * 54.0);
+        vec2 fc = fract(vUv * 54.0) - 0.5;
+        float tPhase = fract(uTime * 0.95 + hash(cell));
+        float ringDist = abs(length(fc) - tPhase * 0.48);
+        rainRing = smoothstep(0.08, 0.0, ringDist) * (1.0 - tPhase) * uRainWetness;
+      }
     }
 
-    vec3 col = texture2D(uMap, sampleUv).rgb;
+    vec3 albedo = texture2D(uMap, sampleUv).rgb;
+    vec3 N = sampleReliefNormal(vUv);
+    vec3 V = vec3(0.0, 0.0, 1.0);
 
-    // Subtle sunlight glints on flowing rivers & lakes
-    if (water > 0.08) {
-      float sparkle = smoothstep(0.76, 0.98, ripple) * water;
-      vec3 waterTint = mix(vec3(0.78, 0.92, 1.0), vec3(0.55, 0.72, 0.92), uNightFactor);
-      col = mix(col, waterTint, water * 0.08);
-      col += mix(vec3(0.28, 0.31, 0.30), vec3(0.14, 0.20, 0.32), uNightFactor) * sparkle * (0.45 + uGoldenFactor * 0.4);
-    }
+    // Directional Sunlight + 4-step east-to-west cast relief shadows (0 at midnight)
+    vec3 Ls = normalize(uSunDir);
+    float ndlSun = max(0.0, dot(N, Ls));
+    float castShad = uDayFactor > 0.04 ? calcCastShadow(vUv, vHeight, Ls) : 1.0;
+    vec3 sunContrib = uSunColor * (0.36 + 0.64 * ndlSun * castShad) * uDayFactor * 0.64;
 
-    // Soft drifting cloud shadows across the parchment landscape
+    // Subtle drifting cloud shadows during daytime & golden hour
     float cloudNoise = fbm(vUv * vec2(4.2, 3.1) + vec2(uTime * 0.022, uTime * 0.009));
-    float cloudShadow = smoothstep(0.46, 0.80, cloudNoise) * (0.08 + uCloudCover * 0.16);
-    col *= (1.0 - cloudShadow);
+    float cloudShadAmt = smoothstep(0.45, 0.80, cloudNoise) * uCloudShadow;
+    sunContrib *= (1.0 - cloudShadAmt);
 
-    // Subtle terrain shading from relief height
-    col *= (0.94 + vHeight * 0.12);
+    // Directional Silvery Moonlight relief at night
+    vec3 Lm = normalize(uMoonDir);
+    float ndlMoon = max(0.0, dot(N, Lm));
+    vec3 moonContrib = uMoonColor * (0.18 + 0.56 * ndlMoon) * uNightFactor * 0.52
+      + uMoonColor * smoothstep(0.52, 0.95, vHeight) * uNightFactor * 0.16;
 
-    // Atmospheric time-of-day grading (keeps cartography legible even at night!)
-    vec3 goldenTint = vec3(1.10, 0.98, 0.82);
-    col = mix(col, col * goldenTint, uGoldenFactor * 0.55);
+    // Subtle nocturnal Purkinje (scotopic) cool shift while preserving readable parchment text
+    float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
+    vec3 gradedAlbedo = mix(albedo, vec3(luma) * vec3(0.74, 0.87, 1.16), uNightFactor * 0.48);
+    vec3 lighting = uAmbientColor + sunContrib + moonContrib;
+    vec3 col = gradedAlbedo * lighting;
 
-    vec3 nightTint = vec3(0.58, 0.66, 0.84);
-    col = mix(col, col * nightTint, uNightFactor * 0.68);
+    // Rich golden-hour warmth & twilight blue-hour kiss
+    col = mix(col, col * vec3(1.18, 0.88, 0.60), uGoldenFactor * (1.0 - uNightFactor * 0.5) * 0.52);
+    col = mix(col, col * vec3(0.74, 0.84, 1.12), uTwilightFactor * 0.38);
 
-    // Soft cool overcast wash
-    float overcast = max(0.0, (uCloudCover - 0.5) * 0.38);
-    col = mix(col, col * vec3(0.92, 0.95, 0.98), overcast);
-
-    // Warm flickering village windows & lanterns at dusk/night!
-    float lanternFactor = smoothstep(0.18, 0.85, uNightFactor + uGoldenFactor * 0.52);
-    if (glowMask > 0.04 && lanternFactor > 0.02) {
-      float flicker = 0.82 + 0.18 * sin(uTime * 4.3 + vUv.x * 130.0 + vUv.y * 95.0);
-      vec3 warmLight = vec3(1.0, 0.76, 0.34);
-      col += warmLight * glowMask * lanternFactor * flicker * (0.28 + uIsWinter * 0.14);
+    // Rain wetness subtle darkening + glossy micro-sheen
+    if (uRainWetness > 0.02) {
+      float wetSheen = pow(max(0.0, dot(N, normalize(Ls + V))), 18.0) * (1.0 - water);
+      col *= (1.0 - uRainWetness * 0.16);
+      col += vec3(0.75, 0.84, 0.96) * wetSheen * uRainWetness * 0.24;
     }
 
-    // Gentle aged-parchment border vignette
-    vec2 edge = abs(vUv - 0.5) * 2.0;
-    float vig = 1.0 - smoothstep(0.86, 1.38, length(edge * vec2(0.86, 1.0)));
-    col *= mix(0.80, 1.0, vig);
+    // Living Water: tint, sun/moon specular shimmer, raindrop rings & night starlight reflection
+    if (water > 0.06) {
+      float sparkle = smoothstep(0.74, 0.98, ripple) * water;
+      col = mix(col, col * mix(vec3(1.0), uWaterTint, 0.48), water * (0.36 + uNightFactor * 0.30));
+      col += uWaterSpecColor * sparkle * (0.28 + uGoldenFactor * 0.28 + uNightFactor * 0.20);
+      col += vec3(0.82, 0.90, 0.98) * rainRing * water * 0.38;
 
-    gl_FragColor = vec4(col, 1.0);
+      if (uStarReflect > 0.04) {
+        vec2 starGrid = vUv * vec2(150.0, 112.0);
+        vec2 sc = floor(starGrid);
+        vec2 sf = fract(starGrid) - 0.5;
+        float st = hash(sc);
+        if (st > 0.985) {
+          float dotMask = smoothstep(0.42, 0.04, length(sf));
+          float tw = 0.35 + 0.65 * sin(uTime * 3.8 + st * 240.0 + ripple * 4.0);
+          col += vec3(0.88, 0.94, 1.0) * water * uStarReflect * dotMask * tw * 0.90;
+        }
+      }
+    }
+
+    // Soft 5-tap Warm Village Lantern Halos at Dusk / Twilight / Night
+    if (uLanternStrength > 0.02) {
+      vec2 go = uTexelSize * 2.4;
+      float gC = smoothstep(0.34, 0.78, glowMask);
+      float gHalo = gC * 0.42;
+      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv + vec2(go.x, 0.0), 0.001, 0.999)).b) * 0.145;
+      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv - vec2(go.x, 0.0), 0.001, 0.999)).b) * 0.145;
+      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv + vec2(0.0, go.y), 0.001, 0.999)).b) * 0.145;
+      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv - vec2(0.0, go.y), 0.001, 0.999)).b) * 0.145;
+      if (gHalo > 0.02) {
+        float flicker = 0.84 + 0.16 * sin(uTime * 4.6 + vUv.x * 135.0 + vUv.y * 92.0);
+        vec3 outerGlow = vec3(1.0, 0.58, 0.18) * gHalo * 0.78;
+        vec3 coreGlow = vec3(1.0, 0.86, 0.48) * gC * 0.58;
+        col += (outerGlow + coreGlow) * uLanternStrength * flicker;
+      }
+    }
+
+    // Animated drifting valley mist / fog wisps (strongest on Fog, Rain, Storm & Dawn)
+    if (uFogDensity > 0.03) {
+      float mistN = fbm(vUv * vec2(3.4, 2.6) + vec2(uTime * 0.018, -uTime * 0.006));
+      float valleyBias = mix(0.55, 1.0, smoothstep(0.75, 0.15, vHeight));
+      float edgeBias = smoothstep(0.35, 1.15, length((vUv - 0.5) * 1.45));
+      float mistAmt = smoothstep(0.30, 0.88, mistN) * uFogDensity * (0.34 * valleyBias + 0.28 * edgeBias);
+      col = mix(col, uFogColor, clamp(mistAmt, 0.0, 0.52));
+    }
+
+    // Occasional subtle storm sheet-lightning pulse
+    if (uStormFactor > 0.05) {
+      float tCycle = mod(uTime, 11.0);
+      float flash1 = exp(-pow((tCycle - 2.4) / 0.12, 2.0));
+      float flash2 = exp(-pow((tCycle - 2.75) / 0.16, 2.0)) * 0.65;
+      float flash = (flash1 + flash2) * uStormFactor;
+      col += vec3(0.72, 0.82, 1.0) * flash * 0.28;
+    }
+
+    // Atmospheric vignette matching time of day
+    vec2 edge = abs(vUv - 0.5) * 2.0;
+    float vig = smoothstep(0.84, 1.42, length(edge * vec2(0.86, 1.0)));
+    col = mix(col, col * (1.0 - uVignetteStrength * 0.55) + uVignetteColor * (uVignetteStrength * 0.25), vig);
+
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   }
 `;
+
+function lerpNum(a, b, k) {
+  return a + (b - a) * k;
+}
+
+function lerpVec3Uniform(u, targetArr, k) {
+  u.value.x = lerpNum(u.value.x, targetArr[0], k);
+  u.value.y = lerpNum(u.value.y, targetArr[1], k);
+  u.value.z = lerpNum(u.value.z, targetArr[2], k);
+}
+
+function lerpColorUniform(u, targetArr, k) {
+  u.value.r = lerpNum(u.value.r, targetArr[0], k);
+  u.value.g = lerpNum(u.value.g, targetArr[1], k);
+  u.value.b = lerpNum(u.value.b, targetArr[2], k);
+}
 
 export class MapEngine {
   constructor(container) {
@@ -137,6 +279,8 @@ export class MapEngine {
     this.particleGroup = new THREE.Group();
     this.smokeSystem = null;
     this.weatherSystem = null;
+    this.rainSystem = null;
+    this.rainMeta = [];
     this.birdGroup = new THREE.Group();
     this.textureLoader = new THREE.TextureLoader();
 
@@ -170,19 +314,23 @@ export class MapEngine {
       dayFactor: 1,
       nightFactor: 0,
       goldenFactor: 0,
+      twilightFactor: 0,
       cloudCover: 25,
       condition: "clear",
       season: "spring",
       showSnowflakes: false,
     };
+    this.targetShaderProfile = buildMapShaderProfile(this.env);
+    this.currentBgColor = new THREE.Color(this.targetShaderProfile.sceneBgHex);
+    this.targetBgColor = new THREE.Color(this.targetShaderProfile.sceneBgHex);
 
-    this.smokePoints = []; // { x, y, life, maxLife, speed, drift }
+    this.smokePoints = [];
     this.init();
   }
 
   init() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x1b1510);
+    this.scene.background = this.currentBgColor.clone();
 
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
@@ -250,7 +398,6 @@ export class MapEngine {
       { passive: false }
     );
 
-    // Basic pinch zoom for mobile
     el.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
@@ -283,7 +430,6 @@ export class MapEngine {
     const h = Math.max(1, this.container.clientHeight || window.innerHeight);
     const viewAspect = w / h;
     const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
-    // Account for negative relief displacement and subtle parallax tilt so map edges never enter view
     const reliefMarginZ = 0.24;
     const edgeMargin = 0.22;
     const safeHalfW = Math.max(1, this.mapWidthWorld * 0.5 - edgeMargin);
@@ -358,18 +504,45 @@ export class MapEngine {
       this.mapMesh.material.dispose();
     }
 
+    const p = this.targetShaderProfile || buildMapShaderProfile(this.env);
+    const fxW = fxTex.image?.width || 512;
+    const fxH = fxTex.image?.height || 384;
+    const winterBoost = biome === "winter" ? 1.15 : 1.0;
+
     const geo = new THREE.PlaneGeometry(this.mapWidthWorld, this.mapHeightWorld, 128, 96);
     this.material = new THREE.ShaderMaterial({
       uniforms: {
         uMap: { value: mapTex },
         uFx: { value: fxTex },
-        uTime: { value: 0 },
+        uTexelSize: { value: new THREE.Vector2(1 / fxW, 1 / fxH) },
         uRelief: { value: biome === "kingdom" ? 0.55 : 0.44 },
-        uDayFactor: { value: this.env.dayFactor },
-        uNightFactor: { value: this.env.nightFactor },
-        uGoldenFactor: { value: this.env.goldenFactor },
-        uCloudCover: { value: (this.env.cloudCover || 25) / 100 },
-        uIsWinter: { value: biome === "winter" ? 1.0 : 0.0 },
+        uTime: { value: 0 },
+
+        uSunDir: { value: new THREE.Vector3(...p.sunDir) },
+        uMoonDir: { value: new THREE.Vector3(...p.moonDir) },
+        uSunColor: { value: new THREE.Color(...p.sunColor) },
+        uMoonColor: { value: new THREE.Color(...p.moonColor) },
+        uAmbientColor: { value: new THREE.Color(...p.ambientColor) },
+
+        uDayFactor: { value: p.dayFactor },
+        uNightFactor: { value: p.nightFactor },
+        uGoldenFactor: { value: p.goldenFactor },
+        uTwilightFactor: { value: p.twilightFactor },
+
+        uWaterTint: { value: new THREE.Color(...p.waterTint) },
+        uWaterSpecColor: { value: new THREE.Color(...p.waterSpecColor) },
+        uLanternColor: { value: new THREE.Color(...p.lanternColor) },
+        uLanternStrength: { value: Math.min(1.35, p.lanternStrength * winterBoost) },
+
+        uFogColor: { value: new THREE.Color(...p.fogColor) },
+        uFogDensity: { value: p.fogDensity },
+        uVignetteColor: { value: new THREE.Color(...p.vignetteColor) },
+        uVignetteStrength: { value: p.vignetteStrength },
+
+        uCloudShadow: { value: p.cloudShadowStrength },
+        uStarReflect: { value: p.starReflectStrength },
+        uRainWetness: { value: p.rainWetness },
+        uStormFactor: { value: p.stormFactor },
       },
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
@@ -381,7 +554,6 @@ export class MapEngine {
     this.rebuildParticles(smokeAnchors);
     this.rebuildBirds();
 
-    // Reset view cleanly at full-bleed cover zoom
     this.targetX = 0;
     this.targetY = 0;
     this.targetZoom = this.computeFitZoom();
@@ -402,6 +574,9 @@ export class MapEngine {
       ch.geometry?.dispose();
       ch.material?.dispose();
     }
+    this.smokeSystem = null;
+    this.weatherSystem = null;
+    this.rainSystem = null;
     this.rebuildSmoke(smokeAnchors);
     this.rebuildWeatherParticles();
   }
@@ -456,11 +631,53 @@ export class MapEngine {
       this.weatherSystem.material.dispose();
       this.weatherSystem = null;
     }
+    if (this.rainSystem) {
+      this.particleGroup.remove(this.rainSystem);
+      this.rainSystem.geometry.dispose();
+      this.rainSystem.material.dispose();
+      this.rainSystem = null;
+      this.rainMeta = [];
+    }
 
-    const isSnow = this.currentBiome === "winter" || this.env.showSnowflakes;
+    const isRain = this.env.condition === "rain" || this.env.condition === "storm";
+    const isStorm = this.env.condition === "storm";
+    const isSnow = !isRain && (this.currentBiome === "winter" || this.env.showSnowflakes);
     const isNight = this.env.nightFactor > 0.42;
     const isForest = this.currentBiome === "forest" || this.currentBiome === "castle";
     const isSpringMeadow = this.currentBiome === "meadow" && !isSnow;
+
+    if (isRain) {
+      const rCount = isStorm ? 260 : 185;
+      const rPos = new Float32Array(rCount * 6);
+      this.rainMeta = [];
+      const hw = this.mapWidthWorld * 0.56;
+      const hh = this.mapHeightWorld * 0.56;
+      for (let i = 0; i < rCount; i++) {
+        const x = (Math.random() - 0.5) * hw * 2;
+        const y = (Math.random() - 0.5) * hh * 2;
+        const z = 0.5 + Math.random() * 1.4;
+        const len = isStorm ? 0.52 : 0.38;
+        const speed = (isStorm ? 7.8 : 5.4) + Math.random() * 2.2;
+        this.rainMeta.push({ x, y, z, len, speed, hw, hh });
+        rPos[i * 6] = x;
+        rPos[i * 6 + 1] = y;
+        rPos[i * 6 + 2] = z;
+        rPos[i * 6 + 3] = x - len * 0.24;
+        rPos[i * 6 + 4] = y - len;
+        rPos[i * 6 + 5] = z;
+      }
+      const rGeo = new THREE.BufferGeometry();
+      rGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3));
+      const rMat = new THREE.LineBasicMaterial({
+        color: isNight ? 0x9ab8df : 0xdbe9f6,
+        transparent: true,
+        opacity: isStorm ? 0.48 : 0.38,
+        depthWrite: false,
+      });
+      this.rainSystem = new THREE.LineSegments(rGeo, rMat);
+      this.particleGroup.add(this.rainSystem);
+      return;
+    }
 
     let count = 140;
     let color = 0xfff8e6;
@@ -473,11 +690,10 @@ export class MapEngine {
       size = 0.16;
       opacity = 0.85;
     } else if (isNight) {
-      // Warm golden fireflies dancing across the village at night
-      count = 95;
+      count = 110;
       color = 0xffdc72;
-      size = 0.18;
-      opacity = 0.82;
+      size = 0.19;
+      opacity = 0.86;
     } else if (isForest) {
       count = 75;
       color = 0xd98a3c;
@@ -562,20 +778,16 @@ export class MapEngine {
   setEnvironment(env) {
     const prevNight = this.env.nightFactor > 0.42;
     const prevSnow = this.env.showSnowflakes;
+    const prevCond = this.env.condition;
     this.env = env;
-    if (this.material) {
-      this.material.uniforms.uDayFactor.value = env.dayFactor;
-      this.material.uniforms.uNightFactor.value = env.nightFactor;
-      this.material.uniforms.uGoldenFactor.value = env.goldenFactor;
-      this.material.uniforms.uCloudCover.value = (env.cloudCover || 25) / 100;
-    }
-    if (this.scene) {
-      this.scene.background = new THREE.Color(env.nightFactor > 0.45 ? 0x111722 : 0x1c150f);
-    }
-    if (prevNight !== (env.nightFactor > 0.42) || prevSnow !== env.showSnowflakes) {
+    this.targetShaderProfile = env.mapShader || buildMapShaderProfile(env);
+    this.targetBgColor.setHex(this.targetShaderProfile.sceneBgHex);
+
+    const nextNight = env.nightFactor > 0.42;
+    if (prevNight !== nextNight || prevSnow !== env.showSnowflakes || prevCond !== env.condition) {
       this.rebuildWeatherParticles();
     }
-    this.birdGroup.visible = env.nightFactor < 0.55 && env.condition !== "storm";
+    this.birdGroup.visible = env.nightFactor < 0.55 && env.condition !== "storm" && env.condition !== "rain";
   }
 
   projectNormalizedToScreen(nx, ny) {
@@ -633,7 +845,48 @@ export class MapEngine {
   }
 
   update(elapsed, dt) {
-    if (this.material) this.material.uniforms.uTime.value = elapsed;
+    // Smoothly blend astronomical shader uniforms toward the active weather profile
+    const sk = Math.min(1, dt * 5.2);
+    if (this.material && this.targetShaderProfile) {
+      const u = this.material.uniforms;
+      const p = this.targetShaderProfile;
+      const winterBoost = this.currentBiome === "winter" ? 1.15 : 1.0;
+
+      u.uTime.value = elapsed;
+      lerpVec3Uniform(u.uSunDir, p.sunDir, sk);
+      lerpVec3Uniform(u.uMoonDir, p.moonDir, sk);
+      lerpColorUniform(u.uSunColor, p.sunColor, sk);
+      lerpColorUniform(u.uMoonColor, p.moonColor, sk);
+      lerpColorUniform(u.uAmbientColor, p.ambientColor, sk);
+
+      u.uDayFactor.value = lerpNum(u.uDayFactor.value, p.dayFactor, sk);
+      u.uNightFactor.value = lerpNum(u.uNightFactor.value, p.nightFactor, sk);
+      u.uGoldenFactor.value = lerpNum(u.uGoldenFactor.value, p.goldenFactor, sk);
+      u.uTwilightFactor.value = lerpNum(u.uTwilightFactor.value, p.twilightFactor, sk);
+
+      lerpColorUniform(u.uWaterTint, p.waterTint, sk);
+      lerpColorUniform(u.uWaterSpecColor, p.waterSpecColor, sk);
+      lerpColorUniform(u.uLanternColor, p.lanternColor, sk);
+      u.uLanternStrength.value = lerpNum(
+        u.uLanternStrength.value,
+        Math.min(1.35, p.lanternStrength * winterBoost),
+        sk
+      );
+
+      lerpColorUniform(u.uFogColor, p.fogColor, sk);
+      u.uFogDensity.value = lerpNum(u.uFogDensity.value, p.fogDensity, sk);
+      lerpColorUniform(u.uVignetteColor, p.vignetteColor, sk);
+      u.uVignetteStrength.value = lerpNum(u.uVignetteStrength.value, p.vignetteStrength, sk);
+
+      u.uCloudShadow.value = lerpNum(u.uCloudShadow.value, p.cloudShadowStrength, sk);
+      u.uStarReflect.value = lerpNum(u.uStarReflect.value, p.starReflectStrength, sk);
+      u.uRainWetness.value = lerpNum(u.uRainWetness.value, p.rainWetness, sk);
+      u.uStormFactor.value = lerpNum(u.uStormFactor.value, p.stormFactor, sk);
+    }
+
+    if (this.scene && this.scene.background instanceof THREE.Color) {
+      this.scene.background.lerp(this.targetBgColor, sk);
+    }
 
     // Smooth camera pan/zoom damping
     const k = Math.min(1, dt * 8.5);
@@ -642,7 +895,7 @@ export class MapEngine {
     this.curY += (this.targetY - this.curY) * k;
     this.curZoom = Math.max(minZ, this.curZoom + (this.targetZoom - this.curZoom) * k);
 
-    // Subtle living 2.5D tilt parallax — damped when zoomed out so background edges never peek in
+    // Subtle living 2.5D tilt parallax — damped when zoomed out so edges never peek in
     const zoomMargin = Math.min(1, Math.max(0, (this.curZoom / Math.max(0.1, minZ) - 1) * 1.6));
     const tiltAmt = (this.isDragging ? 0.04 : 0.16) * (0.28 + 0.72 * zoomMargin);
     const camX = this.curX + this.mouseTiltX * tiltAmt;
@@ -664,6 +917,24 @@ export class MapEngine {
           sp.oy + p * 0.85,
           0.12 + p * 0.45
         );
+      }
+      attr.needsUpdate = true;
+    }
+
+    // Animate diagonal falling rain streaks
+    if (this.rainSystem && this.rainMeta.length > 0) {
+      const attr = this.rainSystem.geometry.getAttribute("position");
+      for (let i = 0; i < this.rainMeta.length; i++) {
+        const m = this.rainMeta[i];
+        m.y -= m.speed * dt;
+        m.x -= m.speed * 0.24 * dt;
+        if (m.y < -m.hh) {
+          m.y = m.hh;
+          m.x = (Math.random() - 0.5) * m.hw * 2;
+        }
+        if (m.x < -m.hw) m.x = m.hw;
+        attr.setXYZ(i * 2, m.x, m.y, m.z);
+        attr.setXYZ(i * 2 + 1, m.x - m.len * 0.24, m.y - m.len, m.z);
       }
       attr.needsUpdate = true;
     }

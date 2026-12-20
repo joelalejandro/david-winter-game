@@ -4,11 +4,11 @@ An interactive 2.5D living cartography web game for exploring, researching, and 
 
 ## Highlights
 
-- **Living Title Screen**: Real-time sky and lighting driven by the current time and live weather of **Canet d'en Berenguer** (via Open-Meteo, with manual preview overrides in Settings), golden gothic title with winter/Christmas snowflakes, wind-animated seasonal grass, and a cottage village composed at runtime from 96 pen-and-ink sketches derived from DWKB figurines.
+- **Living Title Screen (3D Kingdom Flyover Video)**: Pre-rendered seamless 19-second 3D diorama flyover (`assets/video/kingdom-flyover.mp4`, 1280×720 H.264 24fps) across four regions of the **Kingdom Map** (Walled City & Aqueduct, Mystical Castles & Christmas Peaks, The Shires & Ramparts, and Autumn Woods & Twilight Harbor), paired with a live **Canet d'en Berenguer** weather/time atmospheric veil (Open-Meteo with manual preview overrides in Settings), golden gothic title, and winter/Christmas toggleable controls.
 - **2.5D Living Maps (Three.js + GLSL)**:
   - Interactive **Kingdom Map** (42 clickable districts) and **10 detailed District Maps** (259 pinned pieces with 100% curated coordinate coverage).
   - Displaced terrain relief mesh using RGB FX masks (`R` height, `G` water, `B` village lights/windows).
-  - Animated water ripples and specular glints, drifting cloud shadows, day/golden-hour/night lighting, flickering village lanterns at night, chimney smoke plumes over collected cottages, biome/weather particles (snow, blossom petals, autumn leaves, fireflies), gliding birds, and smooth zoom-dive transitions.
+  - **Astronomical Day/Night & Weather Shaders**: Season-aware sunrise/sunset arcs (`dawn`, `morning`, `day`, `golden`, `dusk`, `twilight`, `night`), relief normal mapping with 4-step directional sun cast shadows, silvery moonlight relief, animated water ripples with raindrop rings & night starlight reflections, 5-tap warm flickering village lantern halos, drifting cloud shadows, valley mist/fog, rain wetness sheen, storm sheet-lightning, chimney smoke plumes, biome particles, falling rain streaks, and gliding birds.
 - **Unmapped Districts (Cartographer's Folio)**: All 32 collections without an illustrated `Map.jpg` yet open as a rich parchment Folio so every single piece (607/607) is explorable and collectable from day one.
 - **Parchment Piece Sheet**: Archival metadata in calligraphic styling, photo + Mould Variations gallery (for all 43 restyled pieces), and the four action plaques: **Research**, **Collect**, **Clues**, and **Rumors**.
 - **Villager Rumors & Cloud of Thought**: Storyboard-inspired illustrated villagers share rumors for marketplaces (Etsy, eBay, Amazon, Ruby Lane, WorthPoint, Todocolección, Google Shopping) with optional live search API support (Serper.dev or Google CSE) in Settings. Click **Verify** to inspect a synchronized floating window inside the **Cloud of Thought**, then confirm **This is true** (saved to *Clues*) or **Nah, it's not there** (archived as *Gossip*).
@@ -41,3 +41,4 @@ If you update `joelalejandro/david-winter` (DWKB), regenerate `data/dwkb.json`, 
 ## Credits
 
 - Icons bundled locally in `js/icons.js` from [game-icons.net](https://game-icons.net/) (CC BY 3.0).
+- Procedural title screen inspired by [tiny-house-generator](https://github.com/mxpf/tiny-house-generator), [procedural-clouds-threejs](https://github.com/CK42BB/procedural-clouds-threejs), [procedural-grass-threejs](https://github.com/CK42BB/procedural-grass-threejs), and [procedural-stars-threejs](https://github.com/CK42BB/procedural-stars-threejs).

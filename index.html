@@ -23,7 +23,12 @@
   <div id="app" data-view="title">
     <!-- ==================== VIEW 1: TITLE SCREEN ==================== -->
     <section id="title-screen" class="view-screen is-active" aria-label="David Winter's Cottage Quest Title Screen">
-      <canvas id="title-canvas" aria-hidden="true"></canvas>
+      <div class="title-video-backdrop" aria-hidden="true">
+        <video id="title-bg-video" class="title-bg-video" autoplay muted loop playsinline preload="auto" poster="./assets/video/kingdom-flyover-poster.jpg">
+          <source src="./assets/video/kingdom-flyover.mp4" type="video/mp4" />
+        </video>
+        <div id="title-atmo-veil" class="title-atmo-veil"></div>
+      </div>
 
       <div class="title-top-bar">
         <div id="weather-badge" class="weather-badge" title="Live weather & time in Canet d'en Berenguer">
@@ -49,9 +54,6 @@
         </button>
         <div class="title-progress-hint" id="title-progress-hint"></div>
       </div>
-
-      <div id="title-village-layer" class="title-village-layer" aria-hidden="true"></div>
-      <canvas id="title-grass-canvas" aria-hidden="true"></canvas>
     </section>
 
     <!-- ==================== VIEW 2: LIVING 2.5D MAP ==================== -->

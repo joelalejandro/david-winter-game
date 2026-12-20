@@ -6,14 +6,38 @@
   align-items: center;
   justify-content: flex-start;
   background: #23596d;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-#title-canvas {
+.title-video-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #141923;
+  pointer-events: none;
+}
+
+.title-bg-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.015);
+  transition: filter 0.85s ease;
+}
+
+.title-atmo-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 24%, rgba(16, 12, 8, 0.34) 0%, rgba(16, 12, 8, 0.08) 58%, rgba(12, 10, 8, 0.36) 100%),
+    linear-gradient(180deg, rgba(16, 14, 12, 0.32) 0%, rgba(16, 14, 12, 0.14) 55%, rgba(12, 10, 8, 0.38) 100%);
+  transition: background 0.85s ease;
 }
 
 .title-top-bar {
@@ -167,64 +191,6 @@
   text-transform: uppercase;
   color: rgba(248, 234, 194, 0.88);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
-}
-
-/* Runtime-generated Cottage Sketch Village Horizon */
-.title-village-layer {
-  position: absolute;
-  left: -3%;
-  right: -3%;
-  bottom: clamp(46px, 9.5vh, 92px);
-  height: clamp(150px, 28vh, 270px);
-  z-index: 4;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.title-sketch-cottage {
-  position: absolute;
-  bottom: 0;
-  transform-origin: center bottom;
-  user-select: none;
-  transition: transform 0.25s ease-out;
-  filter: drop-shadow(0 6px 12px rgba(16, 24, 30, 0.28));
-}
-
-.title-sketch-cottage.is-back {
-  opacity: 0.84;
-  filter: drop-shadow(0 3px 8px rgba(16, 24, 30, 0.18)) brightness(0.95);
-}
-
-.title-sketch-cottage.is-collected {
-  filter:
-    drop-shadow(0 0 10px rgba(246, 214, 128, 0.55))
-    drop-shadow(0 6px 12px rgba(16, 24, 30, 0.28));
-}
-
-.title-sketch-window-glow {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 224, 125, 0.92) 0%, rgba(255, 168, 52, 0.35) 55%, transparent 75%);
-  pointer-events: none;
-  animation: windowFlicker 3.4s ease-in-out infinite;
-}
-
-@keyframes windowFlicker {
-  0%, 100% { opacity: 0.82; }
-  45% { opacity: 1; }
-  70% { opacity: 0.7; }
-}
-
-/* Runtime-generated Seasonal Grass Foreground */
-#title-grass-canvas {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: clamp(88px, 16vh, 155px);
-  z-index: 6;
-  pointer-events: none;
 }
 
 @media (max-width: 640px) {
