@@ -238,12 +238,13 @@ const FRAGMENT_SHADER = `
         col += vec3(0.75, 0.84, 0.96) * wetSheen * uRainWetness * 0.24;
       }
 
-      // Living Water: tint, sun/moon specular shimmer, raindrop rings & night starlight reflection
+      // Living Water: calm moonlit tint, muted night specular & delicate pinpoint star reflections
       if (water > 0.06) {
-        float sparkle = smoothstep(0.74, 0.98, ripple) * water;
-        col = mix(col, col * mix(vec3(1.0), uWaterTint, 0.48), water * (0.36 + uNightFactor * 0.30));
-        col += uWaterSpecColor * sparkle * (0.28 + uGoldenFactor * 0.28 + uNightFactor * 0.20);
-        col += vec3(0.82, 0.90, 0.98) * rainRing * water * 0.38;
+        float sparkle = smoothstep(0.80, 0.99, ripple) * water;
+        float specGain = mix(0.24, 0.055, uNightFactor) + uGoldenFactor * (1.0 - uNightFactor * 0.7) * 0.20;
+        col = mix(col, col * mix(vec3(1.0), uWaterTint, 0.52), water * (0.34 + uNightFactor * 0.34));
+        col += uWaterSpecColor * sparkle * specGain;
+        col += vec3(0.76, 0.85, 0.95) * rainRing * water * mix(0.32, 0.16, uNightFactor);
 
         if (uStarReflect > 0.04) {
           vec2 starGrid = mapUv * vec2(150.0, 112.0);
@@ -251,9 +252,9 @@ const FRAGMENT_SHADER = `
           vec2 sf = fract(starGrid) - 0.5;
           float st = hash(sc);
           if (st > 0.985) {
-            float dotMask = smoothstep(0.42, 0.04, length(sf));
+            float dotMask = smoothstep(0.24, 0.02, length(sf));
             float tw = 0.35 + 0.65 * sin(uTime * 3.8 + st * 240.0 + ripple * 4.0);
-            col += vec3(0.88, 0.94, 1.0) * water * uStarReflect * dotMask * tw * 0.90;
+            col += vec3(0.76, 0.86, 1.0) * water * uStarReflect * dotMask * tw * 0.28;
           }
         }
       }
@@ -332,6 +333,8 @@ export class MapEngine {
     this.weatherSystem = null;
     this.rainSystem = null;
     this.rainMeta = [];
+    this.fireflySystem = null;
+    this.fireflyMeta = [];
     this.birdGroup = new THREE.Group();
     this.textureLoader = new THREE.TextureLoader();
 
@@ -564,7 +567,8 @@ export class MapEngine {
     const p = this.targetShaderProfile || buildMapShaderProfile(this.env);
     const fxW = fxTex.image?.width || 512;
     const fxH = fxTex.image?.height || 384;
-    const winterBoost = biome === "winter" ? 1.15 : 1.0;
+    // Static window/lamp glow only on winter Christmas maps where real light sources are drawn
+    const lanternMult = biome === "winter" ? 1.15 : 0.0;
 
     const totalW = this.mapWidthWorld + this.borderWorld * 2;
     const totalH = this.mapHeightWorld + this.borderWorld * 2;
@@ -592,7 +596,7 @@ export class MapEngine {
         uWaterTint: { value: new THREE.Color(...p.waterTint) },
         uWaterSpecColor: { value: new THREE.Color(...p.waterSpecColor) },
         uLanternColor: { value: new THREE.Color(...p.lanternColor) },
-        uLanternStrength: { value: Math.min(1.35, p.lanternStrength * winterBoost) },
+        uLanternStrength: { value: Math.min(1.35, p.lanternStrength * lanternMult) },
 
         uFogColor: { value: new THREE.Color(...p.fogColor) },
         uFogDensity: { value: p.fogDensity },
@@ -637,8 +641,110 @@ export class MapEngine {
     this.smokeSystem = null;
     this.weatherSystem = null;
     this.rainSystem = null;
+    this.fireflySystem = null;
+    this.fireflyMeta = [];
     this.rebuildSmoke(smokeAnchors);
     this.rebuildWeatherParticles();
+    this.rebuildFireflies();
+  }
+
+  rebuildFireflies() {
+    if (this.fireflySystem) {
+      this.particleGroup.remove(this.fireflySystem);
+      this.fireflySystem.geometry.dispose();
+      this.fireflySystem.material.dispose();
+      this.fireflySystem = null;
+      this.fireflyMeta = [];
+    }
+    // Winter Christmas maps already have genuinely painted lit windows & streetlamps + snowflakes
+    if (this.currentBiome === "winter") return;
+
+    const count = this.currentBiome === "kingdom" ? 115 : 70;
+    const positions = new Float32Array(count * 3);
+    const phases = new Float32Array(count);
+    const speeds = new Float32Array(count);
+    const sizes = new Float32Array(count);
+    this.fireflyMeta = [];
+
+    const hw = this.mapWidthWorld * 0.49;
+    const hh = this.mapHeightWorld * 0.49;
+    for (let i = 0; i < count; i++) {
+      const x = (Math.random() - 0.5) * hw * 2;
+      const y = (Math.random() - 0.5) * hh * 2;
+      const z = 0.22 + Math.random() * 0.73;
+      const phase = Math.random() * Math.PI * 2;
+      const speed = 0.9 + Math.random() * 1.2;
+      const size = 0.7 + Math.random() * 0.75;
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+      phases[i] = phase;
+      speeds[i] = speed;
+      sizes[i] = size;
+      this.fireflyMeta.push({
+        x, y, z,
+        baseZ: z,
+        phase,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: (Math.random() - 0.5) * 0.14,
+        wanderAmp: 0.12 + Math.random() * 0.22,
+        wanderFreq: 0.45 + Math.random() * 0.55,
+        hw, hh,
+      });
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+    geo.setAttribute("aSpeed", new THREE.BufferAttribute(speeds, 1));
+    geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uOpacity: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      },
+      vertexShader: `
+        attribute float aPhase;
+        attribute float aSpeed;
+        attribute float aSize;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying float vGlow;
+        void main() {
+          vGlow = pow(0.5 + 0.5 * sin(uTime * aSpeed + aPhase), 2.4);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          float distScale = 160.0 / max(1.5, -mv.z);
+          gl_PointSize = clamp(aSize * distScale * uPixelRatio * 0.72, 2.5, 22.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform float uOpacity;
+        varying float vGlow;
+        void main() {
+          vec2 c = gl_PointCoord - 0.5;
+          float d = length(c);
+          if (d > 0.5) discard;
+          float halo = smoothstep(0.5, 0.04, d);
+          halo = halo * halo;
+          float core = smoothstep(0.18, 0.0, d);
+          vec3 col = vec3(1.0, 0.62, 0.16) * halo * 0.85 + vec3(1.0, 0.94, 0.62) * core * 1.1;
+          float alpha = (halo * 0.62 + core * 0.55) * vGlow * uOpacity;
+          if (alpha < 0.005) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    this.fireflySystem = new THREE.Points(geo, mat);
+    this.fireflySystem.renderOrder = 4;
+    this.particleGroup.add(this.fireflySystem);
   }
 
   rebuildSmoke(anchors) {
@@ -749,11 +855,6 @@ export class MapEngine {
       color = 0xffffff;
       size = 0.16;
       opacity = 0.85;
-    } else if (isNight) {
-      count = 110;
-      color = 0xffdc72;
-      size = 0.19;
-      opacity = 0.86;
     } else if (isForest) {
       count = 75;
       color = 0xd98a3c;
@@ -910,7 +1011,7 @@ export class MapEngine {
     if (this.material && this.targetShaderProfile) {
       const u = this.material.uniforms;
       const p = this.targetShaderProfile;
-      const winterBoost = this.currentBiome === "winter" ? 1.15 : 1.0;
+      const lanternMult = this.currentBiome === "winter" ? 1.15 : 0.0;
 
       u.uTime.value = elapsed;
       lerpVec3Uniform(u.uSunDir, p.sunDir, sk);
@@ -929,7 +1030,7 @@ export class MapEngine {
       lerpColorUniform(u.uLanternColor, p.lanternColor, sk);
       u.uLanternStrength.value = lerpNum(
         u.uLanternStrength.value,
-        Math.min(1.35, p.lanternStrength * winterBoost),
+        Math.min(1.35, p.lanternStrength * lanternMult),
         sk
       );
 
@@ -997,6 +1098,33 @@ export class MapEngine {
         attr.setXYZ(i * 2 + 1, m.x - m.len * 0.24, m.y - m.len, m.z);
       }
       attr.needsUpdate = true;
+    }
+
+    // Animate pulsing, wandering 3D fireflies (active at dusk/night, suppressed during rain/storm)
+    if (this.fireflySystem && this.fireflyMeta.length > 0) {
+      const fu = this.fireflySystem.material.uniforms;
+      const n = this.env.nightFactor || 0;
+      const g = this.env.goldenFactor || 0;
+      const rainDamp = this.env.condition === "rain" || this.env.condition === "storm" ? 0.12 : 1.0;
+      const targetOp = Math.max(0, Math.min(1, (n - 0.18) * 1.45 + g * 0.28)) * rainDamp;
+      fu.uTime.value = elapsed;
+      fu.uOpacity.value = lerpNum(fu.uOpacity.value, targetOp, sk);
+      this.fireflySystem.visible = fu.uOpacity.value > 0.01;
+      if (this.fireflySystem.visible) {
+        const attr = this.fireflySystem.geometry.getAttribute("position");
+        for (let i = 0; i < this.fireflyMeta.length; i++) {
+          const m = this.fireflyMeta[i];
+          m.x += (m.vx + Math.sin(elapsed * m.wanderFreq + m.phase) * m.wanderAmp) * dt;
+          m.y += (m.vy + Math.cos(elapsed * m.wanderFreq * 0.85 + m.phase * 1.3) * m.wanderAmp) * dt;
+          if (m.x > m.hw) m.x = -m.hw;
+          if (m.x < -m.hw) m.x = m.hw;
+          if (m.y > m.hh) m.y = -m.hh;
+          if (m.y < -m.hh) m.y = m.hh;
+          const z = m.baseZ + Math.sin(elapsed * 0.9 + m.phase) * 0.08;
+          attr.setXYZ(i, m.x, m.y, z);
+        }
+        attr.needsUpdate = true;
+      }
     }
 
     // Animate weather/biome particles

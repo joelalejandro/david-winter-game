@@ -181,9 +181,9 @@ export function buildMapShaderProfile(env) {
     ambientColor = lerp3(ambientColor, [ambientColor[0] * 0.95, ambientColor[1] * 1.0, ambientColor[2] * 1.08], 0.35);
   }
 
-  // Water tint & specular highlights
-  const waterTint = lerp3([0.74, 0.90, 0.98], [0.22, 0.34, 0.58], nightFactor);
-  let waterSpecColor = lerp3([1.0, 0.97, 0.86], [0.70, 0.85, 1.0], nightFactor);
+  // Water tint & specular highlights (calm muted silver-blue at night)
+  const waterTint = lerp3([0.74, 0.90, 0.98], [0.16, 0.25, 0.44], nightFactor);
+  let waterSpecColor = lerp3([1.0, 0.97, 0.86], [0.42, 0.56, 0.78], nightFactor);
   waterSpecColor = lerp3(waterSpecColor, [1.0, 0.72, 0.34], goldenFactor * 0.85);
 
   // Warm lantern glow across villages at dusk/twilight/night
