@@ -1,0 +1,39 @@
+# David Winter's Cottage Quest
+
+An interactive 2.5D living cartography web game for exploring, researching, and collecting all **607 David Winter Cottages** across **42 collections**, built with **zero build step** (vanilla HTML5, CSS3, ES Modules, and vendored Three.js) ready to host directly on **GitHub Pages**.
+
+## Highlights
+
+- **Living Title Screen**: Real-time sky and lighting driven by the current time and live weather of **Canet d'en Berenguer** (via Open-Meteo, with manual preview overrides in Settings), golden gothic title with winter/Christmas snowflakes, wind-animated seasonal grass, and a cottage village composed at runtime from 96 pen-and-ink sketches derived from DWKB figurines.
+- **2.5D Living Maps (Three.js + GLSL)**:
+  - Interactive **Kingdom Map** (42 clickable districts) and **10 detailed District Maps** (259 pinned pieces with 100% curated coordinate coverage).
+  - Displaced terrain relief mesh using RGB FX masks (`R` height, `G` water, `B` village lights/windows).
+  - Animated water ripples and specular glints, drifting cloud shadows, day/golden-hour/night lighting, flickering village lanterns at night, chimney smoke plumes over collected cottages, biome/weather particles (snow, blossom petals, autumn leaves, fireflies), gliding birds, and smooth zoom-dive transitions.
+- **Unmapped Districts (Cartographer's Folio)**: All 32 collections without an illustrated `Map.jpg` yet open as a rich parchment Folio so every single piece (607/607) is explorable and collectable from day one.
+- **Parchment Piece Sheet**: Archival metadata in calligraphic styling, photo + Mould Variations gallery (for all 43 restyled pieces), and the four action plaques: **Research**, **Collect**, **Clues**, and **Rumors**.
+- **Villager Rumors & Cloud of Thought**: Storyboard-inspired illustrated villagers share rumors for marketplaces (Etsy, eBay, Amazon, Ruby Lane, WorthPoint, Todocolección, Google Shopping) with optional live search API support (Serper.dev or Google CSE) in Settings. Click **Verify** to inspect a synchronized floating window inside the **Cloud of Thought**, then confirm **This is true** (saved to *Clues*) or **Nah, it's not there** (archived as *Gossip*).
+- **Collection Records & Persistence**: Seal pieces with a crimson wax stamp, record acquisition date, price paid, condition, mould variant, box/COA, and personal notes. Automatically saved in `localStorage` with **Export / Import JSON backup**.
+- **Extras**: Bilingual **EN / ES** toggle, global **Collector's Ledger** search/filter across all 607 pieces, **Ranks & 14 Badges**, and a procedural **Web Audio** soundscape with mute toggle.
+
+## Deploying on GitHub Pages
+
+1. Push the repository to GitHub (`main` branch).
+2. In **Settings → Pages**, set **Source** to **Deploy from a branch** → `main` / `/ (root)`.
+3. No build step or Actions workflow is required (`.nojekyll` is already included).
+
+## Running Locally
+
+```bash
+python3 -m http.server 8765
+```
+
+Then open `http://localhost:8765` in a browser.
+
+## Re-syncing from DWKB
+
+If you update `joelalejandro/david-winter` (DWKB), regenerate `data/dwkb.json`, optimized maps/FX masks, photos, and cottage sketches with:
+
+```bash
+/usr/bin/python3 tools/sync-dwkb.py /path/to/david-winter
+/usr/bin/python3 tools/apply-curated-hotspots.py
+```

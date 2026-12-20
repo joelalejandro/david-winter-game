@@ -1,0 +1,285 @@
+/* Base Reset & Global Utilities */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1e1610;
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.view-screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+
+.view-screen.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  z-index: var(--z-base);
+}
+
+.hidden {
+  display: none !important;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold-mid);
+  outline-offset: 2px;
+}
+
+/* Custom Parchment Scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(140, 109, 62, 0.14);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(110, 82, 46, 0.5);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(90, 64, 34, 0.72);
+  background-clip: content-box;
+}
+
+/* Tactile Parchment Surface helper */
+.parchment-surface {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 250, 232, 0.65), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(168, 134, 80, 0.25), transparent 55%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 88, 45, 0.025) 0px,
+      rgba(120, 88, 45, 0.025) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    linear-gradient(155deg, var(--parchment-light) 0%, var(--parchment-base) 52%, var(--parchment-mid) 100%);
+  border: 2px solid var(--parchment-edge);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 224, 0.65),
+    inset 0 0 38px rgba(130, 96, 48, 0.22),
+    var(--shadow-deep);
+}
+
+.icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--parchment-light);
+  background: rgba(30, 22, 14, 0.48);
+  border: 1px solid rgba(240, 210, 131, 0.48);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.icon-chip:hover {
+  background: rgba(44, 31, 18, 0.72);
+  border-color: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
+.close-x {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-muted);
+  background: rgba(246, 238, 217, 0.85);
+  color: var(--ink-deep);
+  font-size: 1rem;
+  line-height: 1;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.close-x:hover {
+  background: var(--seal-base);
+  border-color: var(--seal-dark);
+  color: #fff6e6;
+  transform: rotate(90deg);
+}
+
+/* Wax Seal Badge */
+.wax-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #d94a3f, var(--seal-base) 62%, var(--seal-dark) 100%);
+  color: #fae8be;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 210, 185, 0.45),
+    inset 0 -2px 3px rgba(60, 10, 8, 0.55),
+    0 2px 6px rgba(25, 10, 5, 0.45);
+  border: 1px solid rgba(250, 224, 150, 0.35);
+}
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loading);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #382a1d 0%, #17100b 100%);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.loading-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-parchment {
+  text-align: center;
+  padding: 36px 46px;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at center, var(--parchment-light), var(--parchment-mid));
+  border: 3px double var(--gold-deep);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.loading-seal {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 30%, #d4473c, var(--seal-base) 65%, var(--seal-dark));
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.35rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  animation: pulseSeal 1.8s ease-in-out infinite;
+}
+
+@keyframes pulseSeal {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.loading-title {
+  font-family: var(--font-gothic);
+  font-size: 2.1rem;
+  color: var(--ink-deep);
+  letter-spacing: 0.02em;
+}
+
+.loading-sub {
+  margin-top: 8px;
+  font-family: var(--font-calligraphy);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-secondary);
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--parchment-light), var(--parchment-mid));
+  border: 1.5px solid var(--gold-deep);
+  color: var(--ink-deep);
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 26px rgba(15, 8, 3, 0.42);
+  animation: toastIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-item.is-achievement {
+  border-color: var(--seal-base);
+  background: linear-gradient(180deg, #fff6df, #ecd095);
+}
+
+.toast-item.is-leaving {
+  animation: toastOut 0.3s ease forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(10px) scale(0.95); }
+}

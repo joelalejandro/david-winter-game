@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="David Winter's Cottage Quest — an interactive 2.5D living cartography game to explore, research, and collect all 607 David Winter Cottages." />
+  <title>David Winter's Cottage Quest</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238f221e' stroke='%23d3a644' stroke-width='4'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='24' fill='%23f6e09e'%3EDW%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/title.css" />
+  <link rel="stylesheet" href="./css/map.css" />
+  <link rel="stylesheet" href="./css/parchment.css" />
+  <link rel="stylesheet" href="./css/rumors.css" />
+  <link rel="stylesheet" href="./css/modals.css" />
+</head>
+<body>
+  <div id="app" data-view="title">
+    <!-- ==================== VIEW 1: TITLE SCREEN ==================== -->
+    <section id="title-screen" class="view-screen is-active" aria-label="David Winter's Cottage Quest Title Screen">
+      <canvas id="title-canvas" aria-hidden="true"></canvas>
+
+      <div class="title-top-bar">
+        <div id="weather-badge" class="weather-badge" title="Live weather & time in Canet d'en Berenguer">
+          <span class="weather-icon" id="weather-icon">☀</span>
+          <span class="weather-text" id="weather-text">Canet d'en Berenguer · Loading…</span>
+        </div>
+        <div class="title-quick-actions">
+          <button type="button" class="icon-chip" id="title-lang-btn" data-action="toggle-lang" aria-label="Switch language">EN / ES</button>
+          <button type="button" class="icon-chip" id="title-mute-btn" data-action="toggle-mute" aria-label="Toggle sound">🔊</button>
+          <button type="button" class="icon-chip" id="title-settings-btn" data-action="open-settings" aria-label="Settings">⚙</button>
+        </div>
+      </div>
+
+      <div class="title-center">
+        <h1 class="game-title">
+          <span class="game-title-line1">David Winter's</span>
+          <span class="game-title-line2">Cottage Quest</span>
+        </h1>
+        <p class="game-subtitle" id="title-subtitle">A Living Atlas of 607 Cottages &amp; Treasures</p>
+        <button type="button" id="begin-btn" class="begin-btn">
+          <span class="begin-btn-inner">BEGIN</span>
+        </button>
+        <div class="title-progress-hint" id="title-progress-hint"></div>
+      </div>
+
+      <div id="title-village-layer" class="title-village-layer" aria-hidden="true"></div>
+      <canvas id="title-grass-canvas" aria-hidden="true"></canvas>
+    </section>
+
+    <!-- ==================== VIEW 2: LIVING 2.5D MAP ==================== -->
+    <section id="map-screen" class="view-screen" aria-label="Interactive Map of the Kingdom of David Winter">
+      <div id="map-webgl-container" class="map-webgl-container"></div>
+      <div id="map-overlay" class="map-overlay"></div>
+
+      <!-- Subtle transition veil for dive/fade between Kingdom & District -->
+      <div id="map-transition-veil" class="map-transition-veil" aria-hidden="true"></div>
+
+      <!-- Top HUD -->
+      <header class="map-hud-top">
+        <div class="hud-left">
+          <button type="button" id="hud-home-btn" class="hud-btn hud-btn-compact" data-i18n-title="nav.home" title="Title Screen">
+            <span class="hud-ico">⌂</span>
+          </button>
+          <button type="button" id="hud-back-btn" class="hud-btn hidden">
+            <span class="hud-ico">←</span>
+            <span data-i18n="nav.backKingdom">Kingdom</span>
+          </button>
+          <div class="hud-title-plaque">
+            <div class="hud-map-title" id="hud-map-title">Kingdom of David Winter</div>
+            <div class="hud-map-sub" id="hud-map-sub">0 / 607 Collected</div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button type="button" id="hud-weather-chip" class="hud-chip" data-action="open-settings" title="Weather & Time">
+            <span id="hud-weather-icon">☀</span>
+            <span id="hud-weather-label">--°C</span>
+          </button>
+          <button type="button" id="hud-ledger-btn" class="hud-btn" data-action="open-ledger">
+            <span class="hud-ico">📖</span>
+            <span data-i18n="nav.ledger">Ledger</span>
+          </button>
+          <button type="button" id="hud-achievements-btn" class="hud-btn" data-action="open-achievements">
+            <span class="hud-ico">♛</span>
+            <span class="hud-rank-label" id="hud-rank-label">Wayfarer</span>
+          </button>
+          <button type="button" id="hud-list-btn" class="hud-btn hidden" data-action="toggle-district-drawer">
+            <span class="hud-ico">☰</span>
+            <span data-i18n="nav.pieces">Pieces</span>
+          </button>
+          <button type="button" id="hud-lang-btn" class="hud-btn hud-btn-compact" data-action="toggle-lang">EN</button>
+          <button type="button" id="hud-mute-btn" class="hud-btn hud-btn-compact" data-action="toggle-mute">🔊</button>
+          <button type="button" id="hud-settings-btn" class="hud-btn hud-btn-compact" data-action="open-settings">⚙</button>
+        </div>
+      </header>
+
+      <!-- Bottom HUD: Compass + Controls -->
+      <div class="map-hud-bottom">
+        <div class="compass-widget" id="compass-widget" title="Click to recenter map">
+          <svg viewBox="0 0 100 100" class="compass-svg" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" class="compass-ring" />
+            <circle cx="50" cy="50" r="39" class="compass-ring-inner" />
+            <text x="50" y="15" text-anchor="middle" class="compass-dir">N</text>
+            <text x="50" y="92" text-anchor="middle" class="compass-dir">S</text>
+            <text x="11" y="54" text-anchor="middle" class="compass-dir">W</text>
+            <text x="89" y="54" text-anchor="middle" class="compass-dir">E</text>
+            <g id="compass-needle" transform="translate(50 50)">
+              <polygon points="0,-32 6,0 0,8 -6,0" class="compass-needle-n" />
+              <polygon points="0,32 6,0 0,-8 -6,0" class="compass-needle-s" />
+              <circle cx="0" cy="0" r="4" class="compass-pin" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="map-controls-bar">
+          <button type="button" class="hud-btn hud-btn-compact" id="map-zoom-out" title="Zoom Out">−</button>
+          <button type="button" class="hud-btn hud-btn-compact" id="map-recenter" title="Recenter">◎</button>
+          <button type="button" class="hud-btn hud-btn-compact" id="map-zoom-in" title="Zoom In">+</button>
+          <button type="button" class="hud-btn hud-btn-compact" id="map-toggle-labels" data-i18n-title="map.toggleLabels" title="Toggle Pins">⚑</button>
+        </div>
+      </div>
+
+      <!-- Hover preview card on map -->
+      <div id="map-hover-card" class="map-hover-card hidden" role="tooltip"></div>
+
+      <!-- Collapsible District Piece Drawer (ensures 100% piece accessibility on busy maps) -->
+      <aside id="district-drawer" class="district-drawer hidden" aria-label="District Pieces">
+        <div class="drawer-header">
+          <h2 id="drawer-title">District Pieces</h2>
+          <button type="button" class="close-x" id="drawer-close-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="drawer-filter">
+          <input type="text" id="drawer-search" placeholder="Filter pieces…" />
+        </div>
+        <div id="drawer-list" class="drawer-list"></div>
+      </aside>
+    </section>
+
+    <!-- ==================== VIEW 3: CARTOGRAPHER'S FOLIO (UNMAPPED DISTRICTS) ==================== -->
+    <section id="folio-screen" class="view-screen" aria-label="Unmapped District Cartographer's Folio"></section>
+
+    <!-- ==================== OVERLAYS & MODALS ==================== -->
+    <div id="modal-root" class="modal-root"></div>
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Loading screen -->
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-parchment">
+        <div class="loading-seal">DW</div>
+        <div class="loading-title">David Winter's Cottage Quest</div>
+        <div class="loading-sub" id="loading-status">Unfurling the Kingdom Map…</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

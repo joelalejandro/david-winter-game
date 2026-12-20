@@ -1,0 +1,68 @@
+/* =====================================================================
+   David Winter's Cottage Quest — Design Tokens
+   Aged parchment, walnut ink, antique gold leaf, wax seal crimson
+   ===================================================================== */
+
+:root {
+  /* Parchment & Paper */
+  --parchment-light: #f6eed9;
+  --parchment-base: #ecdcb8;
+  --parchment-mid: #dfca9b;
+  --parchment-edge: #c4a772;
+  --parchment-shadow: #8c6d3e;
+
+  /* Ink & Text */
+  --ink-deep: #241910;
+  --ink-primary: #332418;
+  --ink-secondary: #5c4430;
+  --ink-muted: #7b6048;
+  --ink-faded: #9a8066;
+
+  /* Antique Gold Leaf */
+  --gold-bright: #f6e09e;
+  --gold-mid: #d3a644;
+  --gold-deep: #966f20;
+  --gold-shadow: #543b0b;
+
+  /* Wax Seal & Accents */
+  --seal-bright: #b8342e;
+  --seal-base: #8f221e;
+  --seal-dark: #5e1310;
+  --moss-deep: #2f4624;
+  --moss-mid: #4e6d39;
+  --moss-light: #799a59;
+  --slate-blue: #2f4c5e;
+  --sky-mist: #dce8ee;
+
+  /* Semantic Status */
+  --status-collected: #2e6b38;
+  --status-clue: #b87e16;
+  --status-rumor: #3d6480;
+  --status-gossip: #7a6a58;
+  --status-retired: #853629;
+
+  /* Typography */
+  --font-gothic: "UnifrakturMaguntia", "Cinzel Decorative", Georgia, serif;
+  --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --font-heading: "Cinzel", "IM Fell English", Georgia, serif;
+  --font-calligraphy: "IM Fell English", "Cormorant Garamond", Georgia, serif;
+  --font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  /* Shadows & Radii */
+  --shadow-soft: 0 6px 18px rgba(30, 18, 8, 0.24);
+  --shadow-deep: 0 18px 46px rgba(18, 10, 4, 0.52);
+  --shadow-ink: 0 1px 0 rgba(255, 248, 224, 0.55);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  /* Layers */
+  --z-base: 1;
+  --z-overlay: 20;
+  --z-hud: 40;
+  --z-drawer: 60;
+  --z-modal: 100;
+  --z-cloud: 140;
+  --z-toast: 200;
+  --z-loading: 300;
+}
