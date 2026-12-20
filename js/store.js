@@ -47,6 +47,7 @@ function defaultState() {
     settings: {
       lang: browserLang,
       muted: false,
+      musicMuted: false,
       showLabels: false,
       weatherMode: "live", // "live" | "manual"
       manualHour: 13,

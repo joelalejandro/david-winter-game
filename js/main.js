@@ -87,8 +87,15 @@ class CottageQuestApp {
     try {
       setLang(store.state.settings.lang);
       audio.setMuted(store.state.settings.muted);
+      audio.setMusicMuted(store.state.settings.musicMuted);
       applyStaticI18n();
       hydrateIcons();
+
+      const startAudioOnce = () => {
+        audio.startMusicIfAllowed();
+      };
+      window.addEventListener("pointerdown", startAudioOnce, { once: true });
+      window.addEventListener("keydown", startAudioOnce, { once: true });
 
       const [dbRes, hsRes] = await Promise.all([
         fetch("./data/dwkb.json"),
@@ -203,6 +210,14 @@ class CottageQuestApp {
         this.changeLanguage(getLang() === "en" ? "es" : "en");
       });
     });
+    document.querySelectorAll('[data-action="toggle-music"]').forEach((b) => {
+      b.addEventListener("click", () => {
+        const musicMuted = !store.state.settings.musicMuted;
+        store.updateSettings({ musicMuted });
+        audio.setMusicMuted(musicMuted);
+        this.syncMuteButtons();
+      });
+    });
     document.querySelectorAll('[data-action="toggle-mute"]').forEach((b) => {
       b.addEventListener("click", () => {
         const muted = !store.state.settings.muted;
@@ -233,6 +248,14 @@ class CottageQuestApp {
     const hBtn = document.getElementById("hud-mute-btn");
     if (tBtn) tBtn.innerHTML = svg;
     if (hBtn) hBtn.innerHTML = svg;
+
+    const musicOff = Boolean(store.state.settings.musicMuted);
+    for (const id of ["title-music-btn", "hud-music-btn"]) {
+      const btn = document.getElementById(id);
+      if (!btn) continue;
+      btn.classList.toggle("is-audio-off", musicOff);
+      btn.setAttribute("aria-pressed", String(!musicOff));
+    }
   }
 
   changeLanguage(lang) {

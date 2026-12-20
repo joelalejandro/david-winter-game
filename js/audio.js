@@ -7,6 +7,10 @@ class AudioEngine {
     this.windGain = null;
     this.rainGain = null;
     this.muted = false;
+    this.musicMuted = false;
+    this.musicAudio = null;
+    this.musicTargetVol = 0.36;
+    this.musicFadeRaf = null;
     this.initialized = false;
     this.noiseBuffer = null;
     this.birdTimer = null;
@@ -14,7 +18,66 @@ class AudioEngine {
     this.currentIsNight = false;
   }
 
+  ensureMusic() {
+    if (this.musicAudio) return this.musicAudio;
+    const el = new Audio("./assets/ebunny-dnd-acoustic-loop-622875.mp3");
+    el.loop = true;
+    el.preload = "auto";
+    el.volume = 0;
+    this.musicAudio = el;
+    return el;
+  }
+
+  fadeMusicTo(targetVol, durationMs = 550, pauseAtZero = false) {
+    if (!this.musicAudio) return;
+    if (this.musicFadeRaf) cancelAnimationFrame(this.musicFadeRaf);
+    const startVol = this.musicAudio.volume;
+    const startT = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - startT) / Math.max(1, durationMs));
+      const v = startVol + (targetVol - startVol) * p;
+      this.musicAudio.volume = Math.max(0, Math.min(1, v));
+      if (p < 1) {
+        this.musicFadeRaf = requestAnimationFrame(step);
+      } else {
+        this.musicFadeRaf = null;
+        if (pauseAtZero && targetVol <= 0.001) {
+          this.musicAudio.pause();
+        }
+      }
+    };
+    this.musicFadeRaf = requestAnimationFrame(step);
+  }
+
+  startMusicIfAllowed() {
+    const el = this.ensureMusic();
+    if (this.musicMuted) return;
+    if (el.paused) {
+      el.play()
+        .then(() => {
+          if (!this.musicMuted) this.fadeMusicTo(this.musicTargetVol, 850, false);
+        })
+        .catch(() => {
+          // Autoplay blocked until next user gesture — silently retry later
+        });
+    } else if (el.volume < this.musicTargetVol - 0.01) {
+      this.fadeMusicTo(this.musicTargetVol, 550, false);
+    }
+  }
+
+  setMusicMuted(muted) {
+    this.musicMuted = Boolean(muted);
+    if (this.musicMuted) {
+      if (this.musicAudio && !this.musicAudio.paused) {
+        this.fadeMusicTo(0, 350, true);
+      }
+    } else {
+      this.startMusicIfAllowed();
+    }
+  }
+
   ensureContext() {
+    this.startMusicIfAllowed();
     if (this.initialized) {
       if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       return;

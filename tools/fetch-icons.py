@@ -24,6 +24,7 @@ ICON_MAP = {
     "cog": "cog",
     "sound-on": "sound-on",
     "sound-off": "sound-off",
+    "music": "musical-notes",
     "pin": "pin",
     "compass": "compass",
     "crosshair": "position-marker",

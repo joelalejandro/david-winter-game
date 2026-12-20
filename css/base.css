@@ -54,6 +54,23 @@ body {
   line-height: 1;
 }
 
+.is-audio-off {
+  position: relative;
+  opacity: 0.6;
+}
+
+.is-audio-off::after {
+  content: "";
+  position: absolute;
+  width: 70%;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--seal-base);
+  transform: rotate(-42deg);
+  box-shadow: 0 0 2px rgba(255, 248, 224, 0.85);
+  pointer-events: none;
+}
+
 #app {
   position: relative;
   width: 100vw;
