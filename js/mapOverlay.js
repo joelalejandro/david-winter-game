@@ -16,16 +16,7 @@ export class MapOverlay {
 
   setShowLabels(show) {
     this.showLabels = Boolean(show);
-    this.el.classList.toggle("is-labels-dim", !this.showLabels);
-    if (this.showLabels) {
-      this.el.querySelectorAll(".map-pin-label").forEach((lbl) => {
-        lbl.style.opacity = "1";
-      });
-    } else {
-      this.el.querySelectorAll(".map-pin-label").forEach((lbl) => {
-        lbl.style.opacity = "";
-      });
-    }
+    this.el.classList.toggle("is-zones-highlighted", this.showLabels);
   }
 
   renderPins({ mode, hotspots, lookupMap, onSelect }) {
@@ -47,16 +38,6 @@ export class MapOverlay {
 
       const hit = document.createElement("div");
       hit.className = "pin-hit-area";
-      const dot = document.createElement("span");
-      dot.className = "pin-dot";
-      hit.appendChild(dot);
-
-      const label = document.createElement("span");
-      label.className = "map-pin-label";
-      label.textContent = mode === "kingdom" ? entity.shortName : entity.name;
-      if (this.showLabels) label.style.opacity = "1";
-      hit.appendChild(label);
-
       btn.appendChild(hit);
 
       btn.addEventListener("pointerenter", (e) => this.showHover(entity, e));
@@ -68,7 +49,7 @@ export class MapOverlay {
       });
 
       this.el.appendChild(btn);
-      this.items.push({ data: entity, x: hs.x, y: hs.y, el: btn, dot, hit });
+      this.items.push({ data: entity, x: hs.x, y: hs.y, el: btn, hit });
     }
 
     this.refreshStatuses();
@@ -111,8 +92,11 @@ export class MapOverlay {
   }
 
   syncPositions(mapEngine, mouseTiltX = 0, mouseTiltY = 0) {
-    const zoomedIn = mapEngine.getZoomRatio() > 1.35;
+    const zoomRatio = mapEngine.getZoomRatio();
+    const zoomedIn = zoomRatio > 1.35;
     this.el.classList.toggle("is-zoomed-in", zoomedIn);
+    const scale = Math.max(0.88, Math.min(1.65, zoomRatio));
+    this.el.style.setProperty("--pin-scale", scale.toFixed(3));
 
     for (const item of this.items) {
       const pt = mapEngine.projectNormalizedToScreen(item.x, item.y);
