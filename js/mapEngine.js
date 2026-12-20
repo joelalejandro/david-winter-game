@@ -16,15 +16,25 @@ import { buildMapShaderProfile } from "./weather.js";
 const VERTEX_SHADER = `
   uniform sampler2D uFx;
   uniform float uRelief;
+  uniform vec2 uMapSize;
   varying vec2 vUv;
+  varying vec2 vWorldPosXY;
   varying float vHeight;
 
   void main() {
-    vUv = uv;
-    vec4 fx = texture2D(uFx, uv);
+    vWorldPosXY = position.xy;
+    vUv = position.xy / uMapSize + 0.5;
+    vec2 fxUv = clamp(vUv, 0.002, 0.998);
+    vec4 fx = texture2D(uFx, fxUv);
     vHeight = fx.r;
+
+    // Smoothly taper relief down to 0 along the outer 2.5% of the map so it meets the flat parchment frame flush
+    float inX = smoothstep(0.0, 0.025, vUv.x) * smoothstep(1.0, 0.975, vUv.x);
+    float inY = smoothstep(0.0, 0.025, vUv.y) * smoothstep(1.0, 0.975, vUv.y);
+    float reliefMask = inX * inY;
+
     vec3 displaced = position;
-    displaced.z += (fx.r - 0.35) * uRelief;
+    displaced.z += (fx.r - 0.35) * uRelief * reliefMask;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);
   }
 `;
@@ -35,6 +45,7 @@ const FRAGMENT_SHADER = `
   uniform sampler2D uMap;
   uniform sampler2D uFx;
   uniform vec2 uTexelSize;
+  uniform vec2 uMapSize;
   uniform float uRelief;
   uniform float uTime;
 
@@ -65,6 +76,7 @@ const FRAGMENT_SHADER = `
   uniform float uStormFactor;
 
   varying vec2 vUv;
+  varying vec2 vWorldPosXY;
   varying float vHeight;
 
   float hash(vec2 p) {
@@ -123,105 +135,144 @@ const FRAGMENT_SHADER = `
   }
 
   void main() {
-    vec4 fx = texture2D(uFx, vUv);
-    float water = fx.g;
-    float glowMask = fx.b;
+    vec2 outWorld = max(vec2(0.0), abs(vWorldPosXY) - uMapSize * 0.5);
+    float dOut = max(outWorld.x, outWorld.y);
 
-    // Animated living water ripple distortion (+ concentric raindrop rings when raining)
-    vec2 sampleUv = vUv;
-    float ripple = 0.0;
-    float rainRing = 0.0;
-    if (water > 0.05) {
-      float w1 = sin(vUv.y * 124.0 + uTime * 2.1 + sin(vUv.x * 58.0 + uTime * 1.4)) * 0.5 + 0.5;
-      float w2 = sin(vUv.x * 98.0 - uTime * 1.7 + cos(vUv.y * 74.0 + uTime * 1.1)) * 0.5 + 0.5;
-      ripple = (w1 * 0.58 + w2 * 0.42);
-      vec2 offset = vec2(
-        sin(vUv.y * 88.0 + uTime * 1.9),
-        cos(vUv.x * 80.0 - uTime * 1.5)
-      ) * (0.0013 + uRainWetness * 0.0007) * water;
-      sampleUv = clamp(vUv + offset, 0.001, 0.999);
-
-      if (uRainWetness > 0.08) {
-        vec2 cell = floor(vUv * 54.0);
-        vec2 fc = fract(vUv * 54.0) - 0.5;
-        float tPhase = fract(uTime * 0.95 + hash(cell));
-        float ringDist = abs(length(fc) - tPhase * 0.48);
-        rainRing = smoothstep(0.08, 0.0, ringDist) * (1.0 - tPhase) * uRainWetness;
-      }
-    }
-
-    vec3 albedo = texture2D(uMap, sampleUv).rgb;
-    vec3 N = sampleReliefNormal(vUv);
+    vec3 col;
     vec3 V = vec3(0.0, 0.0, 1.0);
-
-    // Directional Sunlight + 4-step east-to-west cast relief shadows (0 at midnight)
     vec3 Ls = normalize(uSunDir);
-    float ndlSun = max(0.0, dot(N, Ls));
-    float castShad = uDayFactor > 0.04 ? calcCastShadow(vUv, vHeight, Ls) : 1.0;
-    vec3 sunContrib = uSunColor * (0.36 + 0.64 * ndlSun * castShad) * uDayFactor * 0.64;
-
-    // Subtle drifting cloud shadows during daytime & golden hour
+    vec3 Lm = normalize(uMoonDir);
     float cloudNoise = fbm(vUv * vec2(4.2, 3.1) + vec2(uTime * 0.022, uTime * 0.009));
     float cloudShadAmt = smoothstep(0.45, 0.80, cloudNoise) * uCloudShadow;
-    sunContrib *= (1.0 - cloudShadAmt);
 
-    // Directional Silvery Moonlight relief at night
-    vec3 Lm = normalize(uMoonDir);
-    float ndlMoon = max(0.0, dot(N, Lm));
-    vec3 moonContrib = uMoonColor * (0.18 + 0.56 * ndlMoon) * uNightFactor * 0.52
-      + uMoonColor * smoothstep(0.52, 0.95, vHeight) * uNightFactor * 0.16;
+    if (dOut > 0.0) {
+      // Extended antique parchment atlas margin with subtle paper grain & leather folio edge
+      float grain = fbm(vWorldPosXY * 1.45);
+      float grainFine = noise(vWorldPosXY * 9.5);
+      vec3 paperBase = vec3(0.83, 0.76, 0.62) * (0.90 + 0.14 * grain + 0.04 * grainFine);
+      vec3 folioOuter = vec3(0.32, 0.24, 0.17) * (0.86 + 0.22 * grain);
+      float leatherBlend = smoothstep(0.45, 1.65, dOut);
+      vec3 frameAlbedo = mix(paperBase, folioOuter, leatherBlend * 0.72);
 
-    // Subtle nocturnal Purkinje (scotopic) cool shift while preserving readable parchment text
-    float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
-    vec3 gradedAlbedo = mix(albedo, vec3(luma) * vec3(0.74, 0.87, 1.16), uNightFactor * 0.48);
-    vec3 lighting = uAmbientColor + sunContrib + moonContrib;
-    vec3 col = gradedAlbedo * lighting;
+      // Subtle soft drop-shadow framing the illustrated map edge
+      float shadowEdge = exp(-dOut * 14.0) * 0.26;
+      frameAlbedo *= (1.0 - shadowEdge);
 
-    // Rich golden-hour warmth & twilight blue-hour kiss
-    col = mix(col, col * vec3(1.18, 0.88, 0.60), uGoldenFactor * (1.0 - uNightFactor * 0.5) * 0.52);
-    col = mix(col, col * vec3(0.74, 0.84, 1.12), uTwilightFactor * 0.38);
+      // Crisp double-ruled cartographic border: inner sepia, antique gold band, outer sepia rule
+      float innerRule = 1.0 - smoothstep(0.024, 0.036, dOut);
+      float goldBand = smoothstep(0.038, 0.048, dOut) * (1.0 - smoothstep(0.076, 0.088, dOut));
+      float outerRule = smoothstep(0.088, 0.096, dOut) * (1.0 - smoothstep(0.114, 0.124, dOut));
+      vec3 sepiaInk = vec3(0.24, 0.17, 0.11);
+      vec3 antiqueGold = vec3(0.76, 0.60, 0.28) * (0.92 + 0.12 * grain);
+      frameAlbedo = mix(frameAlbedo, sepiaInk, innerRule * 0.92);
+      frameAlbedo = mix(frameAlbedo, antiqueGold, goldBand * 0.95);
+      frameAlbedo = mix(frameAlbedo, sepiaInk, outerRule * 0.85);
 
-    // Rain wetness subtle darkening + glossy micro-sheen
-    if (uRainWetness > 0.02) {
-      float wetSheen = pow(max(0.0, dot(N, normalize(Ls + V))), 18.0) * (1.0 - water);
-      col *= (1.0 - uRainWetness * 0.16);
-      col += vec3(0.75, 0.84, 0.96) * wetSheen * uRainWetness * 0.24;
-    }
+      // Apply matching astronomical day/golden/twilight/night grading
+      float fLuma = dot(frameAlbedo, vec3(0.299, 0.587, 0.114));
+      vec3 gradedFrame = mix(frameAlbedo, vec3(fLuma) * vec3(0.74, 0.87, 1.16), uNightFactor * 0.48);
+      vec3 sunFlat = uSunColor * (0.36 + 0.64 * max(0.0, Ls.z)) * uDayFactor * 0.64 * (1.0 - cloudShadAmt);
+      vec3 moonFlat = uMoonColor * (0.18 + 0.56 * max(0.0, Lm.z)) * uNightFactor * 0.52;
+      col = gradedFrame * (uAmbientColor + sunFlat + moonFlat);
+      col = mix(col, col * vec3(1.18, 0.88, 0.60), uGoldenFactor * (1.0 - uNightFactor * 0.5) * 0.52);
+      col = mix(col, col * vec3(0.74, 0.84, 1.12), uTwilightFactor * 0.38);
+      if (uRainWetness > 0.02) {
+        col *= (1.0 - uRainWetness * 0.16);
+      }
+    } else {
+      vec2 mapUv = clamp(vUv, 0.001, 0.999);
+      vec4 fx = texture2D(uFx, mapUv);
+      float water = fx.g;
+      float glowMask = fx.b;
 
-    // Living Water: tint, sun/moon specular shimmer, raindrop rings & night starlight reflection
-    if (water > 0.06) {
-      float sparkle = smoothstep(0.74, 0.98, ripple) * water;
-      col = mix(col, col * mix(vec3(1.0), uWaterTint, 0.48), water * (0.36 + uNightFactor * 0.30));
-      col += uWaterSpecColor * sparkle * (0.28 + uGoldenFactor * 0.28 + uNightFactor * 0.20);
-      col += vec3(0.82, 0.90, 0.98) * rainRing * water * 0.38;
+      // Animated living water ripple distortion (+ concentric raindrop rings when raining)
+      vec2 sampleUv = mapUv;
+      float ripple = 0.0;
+      float rainRing = 0.0;
+      if (water > 0.05) {
+        float w1 = sin(mapUv.y * 124.0 + uTime * 2.1 + sin(mapUv.x * 58.0 + uTime * 1.4)) * 0.5 + 0.5;
+        float w2 = sin(mapUv.x * 98.0 - uTime * 1.7 + cos(mapUv.y * 74.0 + uTime * 1.1)) * 0.5 + 0.5;
+        ripple = (w1 * 0.58 + w2 * 0.42);
+        vec2 offset = vec2(
+          sin(mapUv.y * 88.0 + uTime * 1.9),
+          cos(mapUv.x * 80.0 - uTime * 1.5)
+        ) * (0.0013 + uRainWetness * 0.0007) * water;
+        sampleUv = clamp(mapUv + offset, 0.001, 0.999);
 
-      if (uStarReflect > 0.04) {
-        vec2 starGrid = vUv * vec2(150.0, 112.0);
-        vec2 sc = floor(starGrid);
-        vec2 sf = fract(starGrid) - 0.5;
-        float st = hash(sc);
-        if (st > 0.985) {
-          float dotMask = smoothstep(0.42, 0.04, length(sf));
-          float tw = 0.35 + 0.65 * sin(uTime * 3.8 + st * 240.0 + ripple * 4.0);
-          col += vec3(0.88, 0.94, 1.0) * water * uStarReflect * dotMask * tw * 0.90;
+        if (uRainWetness > 0.08) {
+          vec2 cell = floor(mapUv * 54.0);
+          vec2 fc = fract(mapUv * 54.0) - 0.5;
+          float tPhase = fract(uTime * 0.95 + hash(cell));
+          float ringDist = abs(length(fc) - tPhase * 0.48);
+          rainRing = smoothstep(0.08, 0.0, ringDist) * (1.0 - tPhase) * uRainWetness;
         }
       }
-    }
 
-    // Soft 5-tap Warm Village Lantern Halos at Dusk / Twilight / Night
-    if (uLanternStrength > 0.02) {
-      vec2 go = uTexelSize * 2.4;
-      float gC = smoothstep(0.34, 0.78, glowMask);
-      float gHalo = gC * 0.42;
-      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv + vec2(go.x, 0.0), 0.001, 0.999)).b) * 0.145;
-      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv - vec2(go.x, 0.0), 0.001, 0.999)).b) * 0.145;
-      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv + vec2(0.0, go.y), 0.001, 0.999)).b) * 0.145;
-      gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(vUv - vec2(0.0, go.y), 0.001, 0.999)).b) * 0.145;
-      if (gHalo > 0.02) {
-        float flicker = 0.84 + 0.16 * sin(uTime * 4.6 + vUv.x * 135.0 + vUv.y * 92.0);
-        vec3 outerGlow = vec3(1.0, 0.58, 0.18) * gHalo * 0.78;
-        vec3 coreGlow = vec3(1.0, 0.86, 0.48) * gC * 0.58;
-        col += (outerGlow + coreGlow) * uLanternStrength * flicker;
+      vec3 albedo = texture2D(uMap, sampleUv).rgb;
+      vec3 N = sampleReliefNormal(mapUv);
+
+      // Directional Sunlight + 4-step east-to-west cast relief shadows (0 at midnight)
+      float ndlSun = max(0.0, dot(N, Ls));
+      float castShad = uDayFactor > 0.04 ? calcCastShadow(mapUv, vHeight, Ls) : 1.0;
+      vec3 sunContrib = uSunColor * (0.36 + 0.64 * ndlSun * castShad) * uDayFactor * 0.64 * (1.0 - cloudShadAmt);
+
+      // Directional Silvery Moonlight relief at night
+      float ndlMoon = max(0.0, dot(N, Lm));
+      vec3 moonContrib = uMoonColor * (0.18 + 0.56 * ndlMoon) * uNightFactor * 0.52
+        + uMoonColor * smoothstep(0.52, 0.95, vHeight) * uNightFactor * 0.16;
+
+      // Subtle nocturnal Purkinje (scotopic) cool shift while preserving readable parchment text
+      float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
+      vec3 gradedAlbedo = mix(albedo, vec3(luma) * vec3(0.74, 0.87, 1.16), uNightFactor * 0.48);
+      vec3 lighting = uAmbientColor + sunContrib + moonContrib;
+      col = gradedAlbedo * lighting;
+
+      // Rich golden-hour warmth & twilight blue-hour kiss
+      col = mix(col, col * vec3(1.18, 0.88, 0.60), uGoldenFactor * (1.0 - uNightFactor * 0.5) * 0.52);
+      col = mix(col, col * vec3(0.74, 0.84, 1.12), uTwilightFactor * 0.38);
+
+      // Rain wetness subtle darkening + glossy micro-sheen
+      if (uRainWetness > 0.02) {
+        float wetSheen = pow(max(0.0, dot(N, normalize(Ls + V))), 18.0) * (1.0 - water);
+        col *= (1.0 - uRainWetness * 0.16);
+        col += vec3(0.75, 0.84, 0.96) * wetSheen * uRainWetness * 0.24;
+      }
+
+      // Living Water: tint, sun/moon specular shimmer, raindrop rings & night starlight reflection
+      if (water > 0.06) {
+        float sparkle = smoothstep(0.74, 0.98, ripple) * water;
+        col = mix(col, col * mix(vec3(1.0), uWaterTint, 0.48), water * (0.36 + uNightFactor * 0.30));
+        col += uWaterSpecColor * sparkle * (0.28 + uGoldenFactor * 0.28 + uNightFactor * 0.20);
+        col += vec3(0.82, 0.90, 0.98) * rainRing * water * 0.38;
+
+        if (uStarReflect > 0.04) {
+          vec2 starGrid = mapUv * vec2(150.0, 112.0);
+          vec2 sc = floor(starGrid);
+          vec2 sf = fract(starGrid) - 0.5;
+          float st = hash(sc);
+          if (st > 0.985) {
+            float dotMask = smoothstep(0.42, 0.04, length(sf));
+            float tw = 0.35 + 0.65 * sin(uTime * 3.8 + st * 240.0 + ripple * 4.0);
+            col += vec3(0.88, 0.94, 1.0) * water * uStarReflect * dotMask * tw * 0.90;
+          }
+        }
+      }
+
+      // Soft 5-tap Warm Village Lantern Halos at Dusk / Twilight / Night
+      if (uLanternStrength > 0.02) {
+        vec2 go = uTexelSize * 2.4;
+        float gC = smoothstep(0.34, 0.78, glowMask);
+        float gHalo = gC * 0.42;
+        gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(mapUv + vec2(go.x, 0.0), 0.001, 0.999)).b) * 0.145;
+        gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(mapUv - vec2(go.x, 0.0), 0.001, 0.999)).b) * 0.145;
+        gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(mapUv + vec2(0.0, go.y), 0.001, 0.999)).b) * 0.145;
+        gHalo += smoothstep(0.34, 0.78, texture2D(uFx, clamp(mapUv - vec2(0.0, go.y), 0.001, 0.999)).b) * 0.145;
+        if (gHalo > 0.02) {
+          float flicker = 0.84 + 0.16 * sin(uTime * 4.6 + mapUv.x * 135.0 + mapUv.y * 92.0);
+          vec3 outerGlow = vec3(1.0, 0.58, 0.18) * gHalo * 0.78;
+          vec3 coreGlow = vec3(1.0, 0.86, 0.48) * gC * 0.58;
+          col += (outerGlow + coreGlow) * uLanternStrength * flicker;
+        }
       }
     }
 
@@ -229,7 +280,7 @@ const FRAGMENT_SHADER = `
     if (uFogDensity > 0.03) {
       float mistN = fbm(vUv * vec2(3.4, 2.6) + vec2(uTime * 0.018, -uTime * 0.006));
       float valleyBias = mix(0.55, 1.0, smoothstep(0.75, 0.15, vHeight));
-      float edgeBias = smoothstep(0.35, 1.15, length((vUv - 0.5) * 1.45));
+      float edgeBias = smoothstep(0.35, 1.15, length((clamp(vUv, 0.0, 1.0) - 0.5) * 1.45));
       float mistAmt = smoothstep(0.30, 0.88, mistN) * uFogDensity * (0.34 * valleyBias + 0.28 * edgeBias);
       col = mix(col, uFogColor, clamp(mistAmt, 0.0, 0.52));
     }
@@ -244,7 +295,7 @@ const FRAGMENT_SHADER = `
     }
 
     // Atmospheric vignette matching time of day
-    vec2 edge = abs(vUv - 0.5) * 2.0;
+    vec2 edge = abs(clamp(vUv, 0.0, 1.0) - 0.5) * 2.0;
     float vig = smoothstep(0.84, 1.42, length(edge * vec2(0.86, 1.0)));
     col = mix(col, col * (1.0 - uVignetteStrength * 0.55) + uVignetteColor * (uVignetteStrength * 0.25), vig);
 
@@ -286,6 +337,7 @@ export class MapEngine {
 
     this.mapWidthWorld = 13.33;
     this.mapHeightWorld = 10;
+    this.borderWorld = 2.6;
     this.currentBiome = "kingdom";
 
     // Camera navigation state
@@ -430,12 +482,8 @@ export class MapEngine {
     const h = Math.max(1, this.container.clientHeight || window.innerHeight);
     const viewAspect = w / h;
     const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
-    const reliefMarginZ = 0.24;
-    const edgeMargin = 0.22;
-    const safeHalfW = Math.max(1, this.mapWidthWorld * 0.5 - edgeMargin);
-    const safeHalfH = Math.max(1, this.mapHeightWorld * 0.5 - edgeMargin);
-    const maxCamZForH = safeHalfH / tanHalfFov - reliefMarginZ;
-    const maxCamZForW = (safeHalfW / viewAspect) / tanHalfFov - reliefMarginZ;
+    const maxCamZForH = (this.mapHeightWorld * 0.5) / tanHalfFov;
+    const maxCamZForW = ((this.mapWidthWorld * 0.5) / viewAspect) / tanHalfFov;
     const maxCamZ = Math.max(0.5, Math.min(maxCamZForH, maxCamZForW));
     return this.baseCameraZ / maxCamZ;
   }
@@ -448,13 +496,22 @@ export class MapEngine {
     if (this.targetZoom < minZ) this.targetZoom = minZ;
     const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
     const zCam = this.baseCameraZ / this.targetZoom;
-    const visH = 2 * tanHalfFov * (zCam + 0.24);
+    const visH = 2 * tanHalfFov * zCam;
     const visW = visH * viewAspect;
-    const edgeMargin = 0.22;
-    const maxX = Math.max(0, (this.mapWidthWorld - visW) * 0.5 - edgeMargin);
-    const maxY = Math.max(0, (this.mapHeightWorld - visH) * 0.5 - edgeMargin);
+    const worldPerPx = visH / h;
+
+    // Allow panning beyond the map artwork by HUD-safe margins so edge regions clear
+    // the floating top HUD bar & bottom controls, while staying safely inside the parchment frame.
+    const maxBorderPad = Math.max(0, this.borderWorld - 0.4);
+    const padTop = Math.min(92 * worldPerPx, maxBorderPad);
+    const padBottom = Math.min(84 * worldPerPx, maxBorderPad);
+    const padSide = Math.min(42 * worldPerPx, maxBorderPad);
+
+    const maxX = Math.max(0, (this.mapWidthWorld - visW) * 0.5 + padSide);
+    const maxYTop = Math.max(0, (this.mapHeightWorld - visH) * 0.5 + padTop);
+    const maxYBottom = Math.max(0, (this.mapHeightWorld - visH) * 0.5 + padBottom);
     this.targetX = Math.max(-maxX, Math.min(maxX, this.targetX));
-    this.targetY = Math.max(-maxY, Math.min(maxY, this.targetY));
+    this.targetY = Math.max(-maxYBottom, Math.min(maxYTop, this.targetY));
   }
 
   zoomBy(factor) {
@@ -509,12 +566,15 @@ export class MapEngine {
     const fxH = fxTex.image?.height || 384;
     const winterBoost = biome === "winter" ? 1.15 : 1.0;
 
-    const geo = new THREE.PlaneGeometry(this.mapWidthWorld, this.mapHeightWorld, 128, 96);
+    const totalW = this.mapWidthWorld + this.borderWorld * 2;
+    const totalH = this.mapHeightWorld + this.borderWorld * 2;
+    const geo = new THREE.PlaneGeometry(totalW, totalH, 160, 128);
     this.material = new THREE.ShaderMaterial({
       uniforms: {
         uMap: { value: mapTex },
         uFx: { value: fxTex },
         uTexelSize: { value: new THREE.Vector2(1 / fxW, 1 / fxH) },
+        uMapSize: { value: new THREE.Vector2(this.mapWidthWorld, this.mapHeightWorld) },
         uRelief: { value: biome === "kingdom" ? 0.55 : 0.44 },
         uTime: { value: 0 },
 

@@ -167,7 +167,7 @@ export class MapOverlay {
     if (x + cw > window.innerWidth - 10) x = e.clientX - cw - pad;
     if (y + ch > window.innerHeight - 10) y = e.clientY - ch - pad;
     this.hoverCard.style.left = `${Math.max(8, x)}px`;
-    this.hoverCard.style.top = `${Math.max(8, y)}px`;
+    this.hoverCard.style.top = `${Math.max(72, y)}px`;
   }
 
   hideHover() {
