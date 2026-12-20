@@ -179,6 +179,16 @@ select:focus-visible {
   transform: translateY(-1px);
 }
 
+.is-autoplay-waiting {
+  border-color: var(--gold-bright) !important;
+  animation: musicPulse 2s ease-in-out infinite;
+}
+
+@keyframes musicPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 213, 122, 0.25); }
+  50% { box-shadow: 0 0 12px 3px rgba(245, 213, 122, 0.62); }
+}
+
 .close-x {
   width: 34px;
   height: 34px;

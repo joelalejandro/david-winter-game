@@ -85,16 +85,11 @@ class CottageQuestApp {
   async init() {
     try {
       setLang(store.state.settings.lang);
+      audio.onMusicStateChange = () => this.syncMuteButtons();
       audio.setMuted(store.state.settings.muted);
       audio.setMusicMuted(store.state.settings.musicMuted);
       applyStaticI18n();
       hydrateIcons();
-
-      const startAudioOnce = () => {
-        audio.startMusicIfAllowed();
-      };
-      window.addEventListener("pointerdown", startAudioOnce, { once: true });
-      window.addEventListener("keydown", startAudioOnce, { once: true });
 
       const [dbRes, hsRes] = await Promise.all([
         fetch("./data/dwkb.json"),
@@ -127,6 +122,7 @@ class CottageQuestApp {
       this.syncEnvironment();
       this.updateLocalizedText();
       this.titleScene.start();
+      audio.startMusicIfAllowed();
 
       // Hide loading overlay swiftly so player sees the living sky & village right away
       this.loadingEl.classList.add("is-hidden");
@@ -210,6 +206,11 @@ class CottageQuestApp {
     });
     document.querySelectorAll('[data-action="toggle-music"]').forEach((b) => {
       b.addEventListener("click", () => {
+        if (!store.state.settings.musicMuted && !audio.isMusicPlaying()) {
+          audio.startMusicIfAllowed();
+          this.syncMuteButtons();
+          return;
+        }
         const musicMuted = !store.state.settings.musicMuted;
         store.updateSettings({ musicMuted });
         audio.setMusicMuted(musicMuted);
@@ -248,11 +249,15 @@ class CottageQuestApp {
     if (hBtn) hBtn.innerHTML = svg;
 
     const musicOff = Boolean(store.state.settings.musicMuted);
+    const waiting = !musicOff && audio.autoplayBlocked;
+    const hint = waiting ? t("nav.clickToPlayMusic") : t("nav.toggleMusic");
     for (const id of ["title-music-btn", "hud-music-btn"]) {
       const btn = document.getElementById(id);
       if (!btn) continue;
       btn.classList.toggle("is-audio-off", musicOff);
-      btn.setAttribute("aria-pressed", String(!musicOff));
+      btn.classList.toggle("is-autoplay-waiting", waiting);
+      btn.title = hint;
+      btn.setAttribute("aria-pressed", String(!musicOff && !waiting));
     }
   }
 

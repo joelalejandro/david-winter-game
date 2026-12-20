@@ -11,6 +11,20 @@ class AudioEngine {
     this.musicAudio = null;
     this.musicTargetVol = 0.36;
     this.musicFadeRaf = null;
+    this.autoplayBlocked = false;
+    this.onMusicStateChange = null;
+    this._unlockBound = false;
+    this._onUnlockGesture = (e) => {
+      if (this.musicMuted) {
+        this.unbindAutoplayUnlock();
+        return;
+      }
+      // Avoid racing with clicking the music toggle button itself
+      if (e.target && typeof e.target.closest === "function" && e.target.closest('[data-action="toggle-music"]')) {
+        return;
+      }
+      this.startMusicIfAllowed();
+    };
     this.initialized = false;
     this.noiseBuffer = null;
     this.birdTimer = null;
@@ -20,12 +34,35 @@ class AudioEngine {
 
   ensureMusic() {
     if (this.musicAudio) return this.musicAudio;
-    const el = new Audio("./assets/ebunny-dnd-acoustic-loop-622875.mp3");
+    const domEl = document.getElementById("bg-music");
+    const el = domEl || new Audio("./assets/ebunny-dnd-acoustic-loop-622875.mp3");
     el.loop = true;
     el.preload = "auto";
-    el.volume = 0;
+    if (el.paused) el.volume = 0;
     this.musicAudio = el;
     return el;
+  }
+
+  isMusicPlaying() {
+    return Boolean(this.musicAudio && !this.musicAudio.paused && !this.musicMuted);
+  }
+
+  bindAutoplayUnlock() {
+    if (this._unlockBound) return;
+    this._unlockBound = true;
+    window.addEventListener("pointerdown", this._onUnlockGesture, { capture: true, passive: true });
+    window.addEventListener("click", this._onUnlockGesture, { capture: true, passive: true });
+    window.addEventListener("touchend", this._onUnlockGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", this._onUnlockGesture, { capture: true, passive: true });
+  }
+
+  unbindAutoplayUnlock() {
+    if (!this._unlockBound) return;
+    this._unlockBound = false;
+    window.removeEventListener("pointerdown", this._onUnlockGesture, { capture: true });
+    window.removeEventListener("click", this._onUnlockGesture, { capture: true });
+    window.removeEventListener("touchend", this._onUnlockGesture, { capture: true });
+    window.removeEventListener("keydown", this._onUnlockGesture, { capture: true });
   }
 
   fadeMusicTo(targetVol, durationMs = 550, pauseAtZero = false) {
@@ -53,24 +90,41 @@ class AudioEngine {
     const el = this.ensureMusic();
     if (this.musicMuted) return;
     if (el.paused) {
-      el.play()
-        .then(() => {
-          if (!this.musicMuted) this.fadeMusicTo(this.musicTargetVol, 850, false);
-        })
-        .catch(() => {
-          // Autoplay blocked until next user gesture — silently retry later
-        });
-    } else if (el.volume < this.musicTargetVol - 0.01) {
-      this.fadeMusicTo(this.musicTargetVol, 550, false);
+      el.volume = 0;
+      const playPromise = el.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            this.autoplayBlocked = false;
+            this.unbindAutoplayUnlock();
+            if (!this.musicMuted) this.fadeMusicTo(this.musicTargetVol, 850, false);
+            this.onMusicStateChange?.();
+          })
+          .catch(() => {
+            this.autoplayBlocked = true;
+            this.bindAutoplayUnlock();
+            this.onMusicStateChange?.();
+          });
+      }
+    } else {
+      this.autoplayBlocked = false;
+      this.unbindAutoplayUnlock();
+      if (el.volume < this.musicTargetVol - 0.01) {
+        this.fadeMusicTo(this.musicTargetVol, 550, false);
+      }
+      this.onMusicStateChange?.();
     }
   }
 
   setMusicMuted(muted) {
     this.musicMuted = Boolean(muted);
     if (this.musicMuted) {
+      this.autoplayBlocked = false;
+      this.unbindAutoplayUnlock();
       if (this.musicAudio && !this.musicAudio.paused) {
         this.fadeMusicTo(0, 350, true);
       }
+      this.onMusicStateChange?.();
     } else {
       this.startMusicIfAllowed();
     }
