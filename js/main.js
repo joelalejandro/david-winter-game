@@ -4,6 +4,7 @@ import { store } from "./store.js";
 import { weather } from "./weather.js";
 import { audio } from "./audio.js";
 import { applyStaticI18n, getLang, setLang, t } from "./i18n.js";
+import { hydrateIcons, icon } from "./icons.js";
 import { TitleScene } from "./titleScene.js";
 import { MapEngine } from "./mapEngine.js";
 import { MapOverlay } from "./mapOverlay.js";
@@ -87,6 +88,7 @@ class CottageQuestApp {
       setLang(store.state.settings.lang);
       audio.setMuted(store.state.settings.muted);
       applyStaticI18n();
+      hydrateIcons();
 
       const [dbRes, hsRes] = await Promise.all([
         fetch("./data/dwkb.json"),
@@ -226,11 +228,11 @@ class CottageQuestApp {
   }
 
   syncMuteButtons() {
-    const ico = store.state.settings.muted ? "🔇" : "🔊";
+    const svg = store.state.settings.muted ? icon("sound-off") : icon("sound-on");
     const tBtn = document.getElementById("title-mute-btn");
     const hBtn = document.getElementById("hud-mute-btn");
-    if (tBtn) tBtn.textContent = ico;
-    if (hBtn) hBtn.textContent = ico;
+    if (tBtn) tBtn.innerHTML = svg;
+    if (hBtn) hBtn.innerHTML = svg;
   }
 
   changeLanguage(lang) {
@@ -273,7 +275,7 @@ class CottageQuestApp {
 
     const hIcon = document.getElementById("hud-weather-icon");
     const hLbl = document.getElementById("hud-weather-label");
-    if (hIcon) hIcon.textContent = env.icon;
+    if (hIcon) hIcon.innerHTML = icon(env.icon);
     if (hLbl) hLbl.textContent = `${weather.formatClock(env.hour)} · ${env.tempC}°C`;
 
     if (env.isNight && (this.currentView === "kingdom" || this.currentView === "district")) {
@@ -481,15 +483,15 @@ class CottageQuestApp {
         const clues = store.getClues(p.id).length;
         const img = p.photo
           ? `<img src="./${p.photo}" alt="${p.name}" loading="lazy" />`
-          : `<div style="width:34px;height:34px;border-radius:4px;background:#2f5b78;color:#f6eed9;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🏠</div>`;
+          : `<div style="width:34px;height:34px;border-radius:4px;background:#2f5b78;color:#f6eed9;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${icon("house")}</div>`;
         return `
           <button type="button" class="drawer-item" data-drawer-piece="${p.id}">
             ${img}
             <div class="drawer-item-body">
               <div class="drawer-item-name">${p.name}</div>
-              <div class="drawer-item-meta">${p.yearIntroducedRaw}${clues ? ` · 🧭 ${clues}` : ""}</div>
+              <div class="drawer-item-meta">${p.yearIntroducedRaw}${clues ? ` · ${icon("compass", "is-sm")} ${clues}` : ""}</div>
             </div>
-            ${isCol ? `<span class="wax-seal" style="width:22px;height:22px;font-size:0.6rem;">✓</span>` : ""}
+            ${isCol ? `<span class="wax-seal" style="width:22px;height:22px;font-size:0.6rem;">${icon("check-mark", "is-sm")}</span>` : ""}
           </button>`;
       })
       .join("");
@@ -510,14 +512,22 @@ class CottageQuestApp {
     audio.playAchievement();
     for (const a of list) {
       const [name] = a[lang] || a.en;
-      this.showToast(`${a.icon} ${t("ach.unlockedToast", { name })}`, true);
+      this.showToast(t("ach.unlockedToast", { name }), true, a.icon);
     }
   }
 
-  showToast(message, isAchievement = false) {
+  showToast(message, isAchievement = false, iconName = null) {
     const item = document.createElement("div");
     item.className = `toast-item ${isAchievement ? "is-achievement" : ""}`;
-    item.textContent = message;
+    if (iconName) {
+      const icoSpan = document.createElement("span");
+      icoSpan.className = "gi-slot";
+      icoSpan.innerHTML = icon(iconName);
+      item.appendChild(icoSpan);
+    }
+    const textSpan = document.createElement("span");
+    textSpan.textContent = message;
+    item.appendChild(textSpan);
     this.toastRoot.appendChild(item);
     setTimeout(() => {
       item.classList.add("is-leaving");

@@ -3,6 +3,7 @@
 import { store } from "./store.js";
 import { audio } from "./audio.js";
 import { t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 function escapeHtml(s) {
   return String(s ?? "")
@@ -69,7 +70,7 @@ export class LedgerModal {
     this.backdropEl.innerHTML = `
       <div class="sheet-modal parchment-surface" role="dialog" aria-modal="true" aria-label="${t("ledger.title")}">
         <div class="sheet-modal-header">
-          <h2>📖 ${t("ledger.title")}</h2>
+          <h2>${icon("book-cover")} ${t("ledger.title")}</h2>
           <button type="button" class="close-x" id="led-close-btn" aria-label="Close">✕</button>
         </div>
         <div class="sheet-modal-body">
@@ -145,7 +146,7 @@ export class LedgerModal {
         const clues = store.getClues(p.id).length;
         const thumb = p.photo
           ? `<img class="ledger-thumb" src="./${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
-          : `<div class="ledger-thumb" style="display:flex;align-items:center;justify-content:center;color:#f6eed9;">🏠</div>`;
+          : `<div class="ledger-thumb" style="display:flex;align-items:center;justify-content:center;color:#f6eed9;">${icon("house")}</div>`;
         return `
           <button type="button" class="ledger-row" data-jump-piece="${escapeHtml(p.id)}">
             ${thumb}
@@ -153,8 +154,8 @@ export class LedgerModal {
               <div class="drawer-item-name">${escapeHtml(p.name)}</div>
               <div class="drawer-item-meta">${escapeHtml(p.collectionName)} · ${escapeHtml(p.yearIntroducedRaw)}</div>
               <div style="font-size:0.72rem; margin-top:2px;">
-                ${col ? `<span style="color:var(--seal-base); font-weight:700;">✓ ${t("map.collectedTag")}</span>` : ""}
-                ${clues ? `<span style="color:var(--status-clue); font-weight:700; margin-left:6px;">🧭 ${clues}</span>` : ""}
+                ${col ? `<span style="color:var(--seal-base); font-weight:700;">${icon("check-mark", "is-sm")} ${t("map.collectedTag")}</span>` : ""}
+                ${clues ? `<span style="color:var(--status-clue); font-weight:700; margin-left:6px;">${icon("compass", "is-sm")} ${clues}</span>` : ""}
               </div>
             </div>
           </button>`;

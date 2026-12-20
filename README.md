@@ -37,3 +37,7 @@ If you update `joelalejandro/david-winter` (DWKB), regenerate `data/dwkb.json`, 
 /usr/bin/python3 tools/sync-dwkb.py /path/to/david-winter
 /usr/bin/python3 tools/apply-curated-hotspots.py
 ```
+
+## Credits
+
+- Icons bundled locally in `js/icons.js` from [game-icons.net](https://game-icons.net/) (CC BY 3.0).

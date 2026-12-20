@@ -3,6 +3,7 @@
 import { ACHIEVEMENTS, store } from "./store.js";
 import { audio } from "./audio.js";
 import { getLang, t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 export class AchievementsModal {
   constructor({ modalRoot, db }) {
@@ -43,7 +44,7 @@ export class AchievementsModal {
     this.backdropEl.innerHTML = `
       <div class="sheet-modal parchment-surface" role="dialog" aria-modal="true" aria-label="${t("ach.title")}">
         <div class="sheet-modal-header">
-          <h2>♛ ${t("ach.title")}</h2>
+          <h2>${icon("crown")} ${t("ach.title")}</h2>
           <button type="button" class="close-x" id="ach-close-btn" aria-label="Close">✕</button>
         </div>
         <div class="sheet-modal-body">
@@ -69,11 +70,11 @@ export class AchievementsModal {
               const [title, desc] = a[lang] || a.en;
               return `
                 <div class="badge-card ${isOn ? "is-unlocked" : ""}">
-                  <div class="badge-ico">${a.icon}</div>
+                  <div class="badge-ico">${icon(a.icon, "is-lg")}</div>
                   <div>
                     <div class="badge-title">${title}</div>
                     <div class="badge-desc">${desc}</div>
-                    ${isOn ? `<div style="margin-top:4px; font-family:var(--font-heading); font-size:0.65rem; font-weight:700; color:var(--seal-base); text-transform:uppercase;">✓ ${t("ach.unlocked")}</div>` : ""}
+                    ${isOn ? `<div style="margin-top:4px; font-family:var(--font-heading); font-size:0.65rem; font-weight:700; color:var(--seal-base); text-transform:uppercase;">${icon("check-mark", "is-sm")} ${t("ach.unlocked")}</div>` : ""}
                   </div>
                 </div>`;
             }).join("")}

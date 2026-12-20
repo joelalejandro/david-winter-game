@@ -37,7 +37,7 @@ export const STRINGS = {
     "map.complete": "Complete!",
     "map.cluesBadge": "Clues",
 
-    "folio.eyebrow": "Unmapped Territory · Cartographer's Folio",
+    "folio.eyebrow": "Cartographer's Folio",
     "folio.note": "The royal cartographers have not yet inked a district map for {name}. Every piece in this collection may still be inspected, researched, and collected here.",
     "folio.back": "Return to Kingdom Map",
 
@@ -212,7 +212,7 @@ export const STRINGS = {
     "map.complete": "¡Completo!",
     "map.cluesBadge": "Pistas",
 
-    "folio.eyebrow": "Territorio por cartografiar · Folio del Cartógrafo",
+    "folio.eyebrow": "Folio del Cartógrafo",
     "folio.note": "Los cartógrafos reales aún no han dibujado el mapa de {name}. Aun así puedes explorar, investigar y coleccionar todas las piezas de este distrito aquí.",
     "folio.back": "Volver al Mapa del Reino",
 

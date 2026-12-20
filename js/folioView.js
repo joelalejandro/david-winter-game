@@ -2,6 +2,7 @@
 
 import { store } from "./store.js";
 import { t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 function escapeHtml(s) {
   return String(s ?? "")
@@ -42,11 +43,11 @@ export class FolioView {
                 ${collection.manufacturers ? ` · ${escapeHtml(collection.manufacturers)}` : ""}
               </div>
             </div>
-            <button type="button" class="hud-btn" id="folio-back-btn">← ${t("folio.back")}</button>
+            <button type="button" class="hud-btn" id="folio-back-btn">${icon("return-arrow")} ${t("folio.back")}</button>
           </div>
 
           <div class="folio-banner-note">
-            <span style="font-size:1.5rem;">📜</span>
+            <span>${icon("tied-scroll", "is-lg")}</span>
             <span>${t("folio.note", { name: escapeHtml(collection.name) })}</span>
           </div>
 
@@ -66,14 +67,14 @@ export class FolioView {
                       ${
                         p.photo
                           ? `<img src="./${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
-                          : `<span>🏠</span>`
+                          : `<span>${icon("house", "is-xl")}</span>`
                       }
                       ${collected ? `<span class="wax-seal folio-card-seal">DW</span>` : ""}
                     </div>
                     <div class="folio-card-name">${escapeHtml(p.name)}</div>
                     <div class="folio-card-meta">
                       ${escapeHtml(p.yearIntroducedRaw)}${p.originalIssuePrice ? ` · ${escapeHtml(p.originalIssuePrice)}` : ""}
-                      ${clues ? ` · 🧭 ${clues}` : ""}
+                      ${clues ? ` · ${icon("compass", "is-sm")} ${clues}` : ""}
                     </div>
                   </button>`;
               })

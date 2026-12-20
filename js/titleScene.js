@@ -2,6 +2,7 @@
 
 import { store } from "./store.js";
 import { t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
@@ -109,7 +110,7 @@ export class TitleScene {
     const condLabel = t(`weather.${this.env.condition}`);
     const seasonLabel = t(`season.${this.env.season}`);
     const loc = this.env.mode === "manual" ? t("weather.preview") : t("weather.live");
-    iconEl.textContent = this.env.icon;
+    iconEl.innerHTML = icon(this.env.icon);
     textEl.textContent = `${loc} · ${clock} · ${this.env.tempC}°C · ${condLabel} · ${seasonLabel}`;
   }
 

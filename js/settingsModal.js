@@ -3,6 +3,7 @@
 import { store } from "./store.js";
 import { audio } from "./audio.js";
 import { t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 export class SettingsModal {
   constructor({ modalRoot, onLanguageChange, onEnvironmentChange, onRefreshWeather, onBackupImported, onNotify }) {
@@ -42,7 +43,7 @@ export class SettingsModal {
     this.backdropEl.innerHTML = `
       <div class="sheet-modal is-narrow parchment-surface" role="dialog" aria-modal="true" aria-label="${t("settings.title")}">
         <div class="sheet-modal-header">
-          <h2>⚙ ${t("settings.title")}</h2>
+          <h2>${icon("cog")} ${t("settings.title")}</h2>
           <button type="button" class="close-x" id="set-close-btn" aria-label="Close">✕</button>
         </div>
         <div class="sheet-modal-body">
@@ -62,7 +63,7 @@ export class SettingsModal {
             <div class="inline-btn-row" style="margin-top:0; margin-bottom:10px;">
               <button type="button" class="parchment-btn ${s.weatherMode === "live" ? "is-primary" : ""}" id="set-mode-live">${t("settings.modeLive")}</button>
               <button type="button" class="parchment-btn ${s.weatherMode === "manual" ? "is-primary" : ""}" id="set-mode-manual">${t("settings.modeManual")}</button>
-              <button type="button" class="parchment-btn" id="set-refresh-live">↻ ${t("settings.refreshLive")}</button>
+              <button type="button" class="parchment-btn" id="set-refresh-live">${icon("refresh", "is-sm")} ${t("settings.refreshLive")}</button>
             </div>
             <div class="settings-grid-2" id="set-manual-controls" style="opacity:${s.weatherMode === "manual" ? "1" : "0.52"};">
               <div class="form-field">
@@ -120,9 +121,9 @@ export class SettingsModal {
           <div class="settings-group">
             <h3>${t("settings.backupSection")}</h3>
             <div class="inline-btn-row" style="margin-top:0;">
-              <button type="button" class="parchment-btn is-positive" id="set-export-btn">⬇ ${t("settings.exportJson")}</button>
+              <button type="button" class="parchment-btn is-positive" id="set-export-btn">${icon("download", "is-sm")} ${t("settings.exportJson")}</button>
               <label class="parchment-btn" style="cursor:pointer;">
-                ⬆ ${t("settings.importJson")}
+                ${icon("upload", "is-sm")} ${t("settings.importJson")}
                 <input id="set-import-file" type="file" accept="application/json" style="display:none;" />
               </label>
               <button type="button" class="parchment-btn is-danger" id="set-reset-btn">${t("settings.resetProgress")}</button>
@@ -159,7 +160,7 @@ export class SettingsModal {
     });
     this.backdropEl.querySelector("#set-refresh-live")?.addEventListener("click", async () => {
       await this.onRefreshWeather?.();
-      this.onNotify?.(`${t("weather.live")} ✓`);
+      this.onNotify?.(t("weather.live"));
       this.render();
     });
 

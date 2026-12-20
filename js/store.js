@@ -15,20 +15,20 @@ export const RANKS = [
 ];
 
 export const ACHIEVEMENTS = [
-  { id: "first_piece", icon: "🗝️", en: ["First Hearth", "Collect your very first David Winter piece."], es: ["Primer Hogar", "Colecciona tu primera pieza de David Winter."] },
-  { id: "ten_pieces", icon: "🏡", en: ["Hamlet Builder", "Collect 10 pieces across the Kingdom."], es: ["Constructor de Aldea", "Colecciona 10 piezas en el Reino."] },
-  { id: "fifty_pieces", icon: "🏘️", en: ["Village Patron", "Collect 50 pieces."], es: ["Mecenas del Pueblo", "Colecciona 50 piezas."] },
-  { id: "hundred_pieces", icon: "🏰", en: ["Centurion of Cottages", "Collect 100 pieces."], es: ["Centurión de Casitas", "Colecciona 100 piezas."] },
-  { id: "first_district", icon: "👑", en: ["Seal of the District", "Complete any full collection."], es: ["Sello del Distrito", "Completa cualquier colección entera."] },
-  { id: "three_districts", icon: "🗺️", en: ["Lord of Three Shires", "Complete 3 full collections."], es: ["Señor de Tres Comarcas", "Completa 3 colecciones enteras."] },
-  { id: "mouse_hunter", icon: "🐭", en: ["Mouse Spotter", "Collect 5 pieces featuring David's hidden Mouse."], es: ["Buscador de Ratones", "Colecciona 5 piezas con el ratón oculto."] },
-  { id: "owl_seeker", icon: "🦉", en: ["Owl Seeker", "Collect a piece featuring the rare Owl mark."], es: ["Buscador de Búhos", "Colecciona una pieza con la rara marca del búho."] },
-  { id: "ltd_edition", icon: "💎", en: ["Rare Treasure", "Collect a Limited Edition piece."], es: ["Tesoro Raro", "Colecciona una pieza de Edición Limitada."] },
-  { id: "restyled_archivist", icon: "📜", en: ["Mould Archivist", "Collect a Restyled piece with mould variations."], es: ["Archivista de Moldes", "Colecciona una pieza Restyled con variaciones."] },
-  { id: "first_rumor", icon: "🗣️", en: ["Ears of the Village", "Ask villagers to research a piece."], es: ["Oídos del Pueblo", "Pide a los aldeanos que investiguen una pieza."] },
-  { id: "first_clue", icon: "🧭", en: ["Verified Trail", "Confirm your first true Clue in the Cloud of Thought."], es: ["Rastro Verificado", "Confirma tu primera Pista verdadera."] },
-  { id: "five_clues", icon: "🔍", en: ["Master Sleuth", "Gather 5 verified Clues across the realm."], es: ["Detective del Reino", "Reúne 5 Pistas verificadas."] },
-  { id: "night_explorer", icon: "🌙", en: ["Lantern Bearer", "Explore the Kingdom under night skies."], es: ["Portador de Farol", "Explora el Reino bajo el cielo nocturno."] },
+  { id: "first_piece", icon: "key", en: ["First Hearth", "Collect your very first David Winter piece."], es: ["Primer Hogar", "Colecciona tu primera pieza de David Winter."] },
+  { id: "ten_pieces", icon: "house", en: ["Hamlet Builder", "Collect 10 pieces across the Kingdom."], es: ["Constructor de Aldea", "Colecciona 10 piezas en el Reino."] },
+  { id: "fifty_pieces", icon: "village", en: ["Village Patron", "Collect 50 pieces."], es: ["Mecenas del Pueblo", "Colecciona 50 piezas."] },
+  { id: "hundred_pieces", icon: "castle", en: ["Centurion of Cottages", "Collect 100 pieces."], es: ["Centurión de Casitas", "Colecciona 100 piezas."] },
+  { id: "first_district", icon: "crown", en: ["Seal of the District", "Complete any full collection."], es: ["Sello del Distrito", "Completa cualquier colección entera."] },
+  { id: "three_districts", icon: "treasure-map", en: ["Lord of Three Shires", "Complete 3 full collections."], es: ["Señor de Tres Comarcas", "Completa 3 colecciones enteras."] },
+  { id: "mouse_hunter", icon: "mouse", en: ["Mouse Spotter", "Collect 5 pieces featuring David's hidden Mouse."], es: ["Buscador de Ratones", "Colecciona 5 piezas con el ratón oculto."] },
+  { id: "owl_seeker", icon: "owl", en: ["Owl Seeker", "Collect a piece featuring the rare Owl mark."], es: ["Buscador de Búhos", "Colecciona una pieza con la rara marca del búho."] },
+  { id: "ltd_edition", icon: "cut-diamond", en: ["Rare Treasure", "Collect a Limited Edition piece."], es: ["Tesoro Raro", "Colecciona una pieza de Edición Limitada."] },
+  { id: "restyled_archivist", icon: "tied-scroll", en: ["Mould Archivist", "Collect a Restyled piece with mould variations."], es: ["Archivista de Moldes", "Colecciona una pieza Restyled con variaciones."] },
+  { id: "first_rumor", icon: "conversation", en: ["Ears of the Village", "Ask villagers to research a piece."], es: ["Oídos del Pueblo", "Pide a los aldeanos que investiguen una pieza."] },
+  { id: "first_clue", icon: "compass", en: ["Verified Trail", "Confirm your first true Clue in the Cloud of Thought."], es: ["Rastro Verificado", "Confirma tu primera Pista verdadera."] },
+  { id: "five_clues", icon: "magnifying-glass", en: ["Master Sleuth", "Gather 5 verified Clues across the realm."], es: ["Detective del Reino", "Reúne 5 Pistas verificadas."] },
+  { id: "night_explorer", icon: "lantern", en: ["Lantern Bearer", "Explore the Kingdom under night skies."], es: ["Portador de Farol", "Explora el Reino bajo el cielo nocturno."] },
 ];
 
 function defaultState() {

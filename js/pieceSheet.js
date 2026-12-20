@@ -3,6 +3,7 @@
 import { store } from "./store.js";
 import { audio } from "./audio.js";
 import { t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 function escapeHtml(s) {
   return String(s ?? "")
@@ -94,12 +95,7 @@ export class PieceSheet {
       this.modalRoot.appendChild(this.backdropEl);
     }
 
-    const tags = [
-      isCollected ? `<span class="piece-tag is-collected">✓ ${t("map.collectedTag")}</span>` : "",
-      p.isLimitedEdition ? `<span class="piece-tag is-ltd">${t("piece.limitedEdition")}</span>` : "",
-      p.isRestyled ? `<span class="piece-tag is-restyled">${t("piece.restyled")}</span>` : "",
-      p.isRetired ? `<span class="piece-tag is-retired">${t("piece.retired")}</span>` : "",
-    ].join("");
+    const tags = "";
 
     const galleryHtml = gallery.length > 1
       ? `<div class="piece-gallery-strip">
@@ -136,7 +132,7 @@ export class PieceSheet {
               ${
                 curImg
                   ? `<img src="./${escapeHtml(curImg.photo)}" alt="${escapeHtml(p.name)}" />`
-                  : `<div class="piece-photo-empty"><span>🏠</span>${t("piece.noPhoto")}</div>`
+                  : `<div class="piece-photo-empty"><span>${icon("house", "is-xl")}</span>${t("piece.noPhoto")}</div>`
               }
               ${isCollected ? `<div class="wax-seal piece-seal-stamp">DW</div>` : ""}
             </div>
@@ -180,7 +176,7 @@ export class PieceSheet {
             }
             ${
               p.sourceUrl
-                ? `<a class="piece-source-link" href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">📜 ${t("piece.sourceLink")} ↗</a>`
+                ? `<a class="piece-source-link" href="${escapeHtml(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${icon("tied-scroll", "is-sm")} ${t("piece.sourceLink")}</a>`
                 : ""
             }
           </div>
@@ -191,7 +187,7 @@ export class PieceSheet {
               <span class="action-plaque-sub">${t("piece.btnResearchSub")}</span>
             </button>
             <button type="button" class="action-plaque-btn is-collect ${isCollected ? "is-collected-state" : ""}" id="ps-btn-collect">
-              <span>${isCollected ? "✓ " + t("piece.btnCollected") : t("piece.btnCollect")}</span>
+              <span>${isCollected ? icon("check-mark", "is-sm") + " " + t("piece.btnCollected") : t("piece.btnCollect")}</span>
               <span class="action-plaque-sub">${isCollected ? t("piece.btnCollectedSub") : t("piece.btnCollectSub")}</span>
             </button>
             <button type="button" class="action-plaque-btn" id="ps-btn-clues">

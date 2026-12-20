@@ -27,13 +27,13 @@
 
       <div class="title-top-bar">
         <div id="weather-badge" class="weather-badge" title="Live weather & time in Canet d'en Berenguer">
-          <span class="weather-icon" id="weather-icon">☀</span>
+          <span class="weather-icon gi-slot" id="weather-icon" data-icon="sun"></span>
           <span class="weather-text" id="weather-text">Canet d'en Berenguer · Loading…</span>
         </div>
         <div class="title-quick-actions">
           <button type="button" class="icon-chip" id="title-lang-btn" data-action="toggle-lang" aria-label="Switch language">EN / ES</button>
-          <button type="button" class="icon-chip" id="title-mute-btn" data-action="toggle-mute" aria-label="Toggle sound">🔊</button>
-          <button type="button" class="icon-chip" id="title-settings-btn" data-action="open-settings" aria-label="Settings">⚙</button>
+          <button type="button" class="icon-chip" id="title-mute-btn" data-action="toggle-mute" aria-label="Toggle sound"><span class="gi-slot" data-icon="sound-on"></span></button>
+          <button type="button" class="icon-chip" id="title-settings-btn" data-action="open-settings" aria-label="Settings"><span class="gi-slot" data-icon="cog"></span></button>
         </div>
       </div>
 
@@ -65,10 +65,10 @@
       <header class="map-hud-top">
         <div class="hud-left">
           <button type="button" id="hud-home-btn" class="hud-btn hud-btn-compact" data-i18n-title="nav.home" title="Title Screen">
-            <span class="hud-ico">⌂</span>
+            <span class="hud-ico gi-slot" data-icon="house"></span>
           </button>
           <button type="button" id="hud-back-btn" class="hud-btn hidden">
-            <span class="hud-ico">←</span>
+            <span class="hud-ico gi-slot" data-icon="return-arrow"></span>
             <span data-i18n="nav.backKingdom">Kingdom</span>
           </button>
           <div class="hud-title-plaque">
@@ -79,24 +79,24 @@
 
         <div class="hud-right">
           <button type="button" id="hud-weather-chip" class="hud-chip" data-action="open-settings" title="Weather & Time">
-            <span id="hud-weather-icon">☀</span>
+            <span id="hud-weather-icon" class="gi-slot" data-icon="sun"></span>
             <span id="hud-weather-label">--°C</span>
           </button>
           <button type="button" id="hud-ledger-btn" class="hud-btn" data-action="open-ledger">
-            <span class="hud-ico">📖</span>
+            <span class="hud-ico gi-slot" data-icon="book-cover"></span>
             <span data-i18n="nav.ledger">Ledger</span>
           </button>
           <button type="button" id="hud-achievements-btn" class="hud-btn" data-action="open-achievements">
-            <span class="hud-ico">♛</span>
+            <span class="hud-ico gi-slot" data-icon="crown"></span>
             <span class="hud-rank-label" id="hud-rank-label">Wayfarer</span>
           </button>
           <button type="button" id="hud-list-btn" class="hud-btn hidden" data-action="toggle-district-drawer">
-            <span class="hud-ico">☰</span>
+            <span class="hud-ico gi-slot" data-icon="scroll-unfurled"></span>
             <span data-i18n="nav.pieces">Pieces</span>
           </button>
           <button type="button" id="hud-lang-btn" class="hud-btn hud-btn-compact" data-action="toggle-lang">EN</button>
-          <button type="button" id="hud-mute-btn" class="hud-btn hud-btn-compact" data-action="toggle-mute">🔊</button>
-          <button type="button" id="hud-settings-btn" class="hud-btn hud-btn-compact" data-action="open-settings">⚙</button>
+          <button type="button" id="hud-mute-btn" class="hud-btn hud-btn-compact" data-action="toggle-mute"><span class="gi-slot" data-icon="sound-on"></span></button>
+          <button type="button" id="hud-settings-btn" class="hud-btn hud-btn-compact" data-action="open-settings"><span class="gi-slot" data-icon="cog"></span></button>
         </div>
       </header>
 
@@ -120,9 +120,9 @@
 
         <div class="map-controls-bar">
           <button type="button" class="hud-btn hud-btn-compact" id="map-zoom-out" title="Zoom Out">−</button>
-          <button type="button" class="hud-btn hud-btn-compact" id="map-recenter" title="Recenter">◎</button>
+          <button type="button" class="hud-btn hud-btn-compact" id="map-recenter" title="Recenter"><span class="gi-slot" data-icon="crosshair"></span></button>
           <button type="button" class="hud-btn hud-btn-compact" id="map-zoom-in" title="Zoom In">+</button>
-          <button type="button" class="hud-btn hud-btn-compact" id="map-toggle-labels" data-i18n-title="map.toggleLabels" title="Highlight Interactive Zones">⚑</button>
+          <button type="button" class="hud-btn hud-btn-compact" id="map-toggle-labels" data-i18n-title="map.toggleLabels" title="Highlight Interactive Zones"><span class="gi-slot" data-icon="flag"></span></button>
         </div>
       </div>
 

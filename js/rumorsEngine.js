@@ -4,6 +4,7 @@ import { store } from "./store.js";
 import { audio } from "./audio.js";
 import { getLang, t } from "./i18n.js";
 import { pickVillager, renderVillagerSvg } from "./villagers.js";
+import { icon } from "./icons.js";
 
 const MARKETPLACES = [
   { id: "etsy", name: "Etsy", buildUrl: (q) => `https://www.etsy.com/search?q=${encodeURIComponent(q)}` },
@@ -229,7 +230,6 @@ export class RumorsEngine {
               <div class="rumor-mini-row ${idx === this.selectedIdx ? "is-selected" : ""}">
                 <div>
                   <strong>${escapeHtml(r.marketplace)}</strong>
-                  ${r.live ? `<span class="piece-tag is-ltd" style="margin-left:6px;">Live</span>` : ""}
                   <span style="color:var(--ink-muted); font-size:0.84rem; margin-left:6px;">${escapeHtml(r.createdAt || "")}</span>
                 </div>
                 <button type="button" class="parchment-btn" data-pick-rumor="${idx}">
@@ -359,7 +359,7 @@ export class RumorsEngine {
     this.cloudEl.innerHTML = `
       <div class="cloud-thought-card" role="dialog" aria-modal="true" aria-label="${t("cloud.title")}">
         <div class="cloud-title-row">
-          <h3 class="cloud-title">💭 ${t("cloud.title")}</h3>
+          <h3 class="cloud-title">${icon("thought-bubble")} ${t("cloud.title")}</h3>
           <button type="button" class="close-x" id="cloud-close-btn" aria-label="Close">✕</button>
         </div>
         <div style="font-family:var(--font-calligraphy); font-size:1.05rem; color:var(--ink-secondary);">
@@ -372,10 +372,10 @@ export class RumorsEngine {
             <div class="cloud-query-chip" style="flex:1;">${escapeHtml(rumor.query)}</div>
             <button type="button" class="parchment-btn" id="cloud-copy-btn">${t("cloud.copyBtn")}</button>
           </div>
-          <div class="cloud-checklist">🔎 ${escapeHtml(authHint)}</div>
+          <div class="cloud-checklist">${icon("magnifying-glass", "is-sm")} ${escapeHtml(authHint)}</div>
           <div style="font-size:0.8rem; color:var(--ink-muted); font-style:italic;">${t("cloud.iframeNote")}</div>
           <button type="button" class="verify-big-btn" id="cloud-open-win-btn">
-            🌐 ${t("cloud.openPortal", { marketplace: escapeHtml(rumor.marketplace) })} ↗
+            ${icon("world")} ${t("cloud.openPortal", { marketplace: escapeHtml(rumor.marketplace) })}
           </button>
         </div>
 
@@ -395,8 +395,8 @@ export class RumorsEngine {
         </div>
 
         <div class="decision-pair" style="margin-top:14px;">
-          <button type="button" class="decision-btn is-true" id="cloud-true-btn">✓ ${t("rumors.thisIsTrue")}</button>
-          <button type="button" class="decision-btn is-false" id="cloud-false-btn">✕ ${t("rumors.notThere")}</button>
+          <button type="button" class="decision-btn is-true" id="cloud-true-btn">${icon("check-mark", "is-sm")} ${t("rumors.thisIsTrue")}</button>
+          <button type="button" class="decision-btn is-false" id="cloud-false-btn">${icon("cancel", "is-sm")} ${t("rumors.notThere")}</button>
         </div>
       </div>
     `;

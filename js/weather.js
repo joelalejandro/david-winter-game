@@ -35,14 +35,14 @@ export function seasonFromMonth(month) {
 }
 
 function classifyWmoCode(code) {
-  if (code === 0) return { condition: "clear", icon: "☀", cloudCover: 8 };
-  if (code <= 2) return { condition: "partlyCloudy", icon: "⛅", cloudCover: 42 };
-  if (code === 3) return { condition: "cloudy", icon: "☁", cloudCover: 82 };
-  if (code === 45 || code === 48) return { condition: "fog", icon: "🌫", cloudCover: 68 };
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { condition: "rain", icon: "🌧", cloudCover: 88 };
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { condition: "snow", icon: "❄", cloudCover: 78 };
-  if (code >= 95) return { condition: "storm", icon: "⛈", cloudCover: 96 };
-  return { condition: "partlyCloudy", icon: "⛅", cloudCover: 35 };
+  if (code === 0) return { condition: "clear", icon: "sun", cloudCover: 8 };
+  if (code <= 2) return { condition: "partlyCloudy", icon: "sun-cloud", cloudCover: 42 };
+  if (code === 3) return { condition: "cloudy", icon: "clouds", cloudCover: 82 };
+  if (code === 45 || code === 48) return { condition: "fog", icon: "fog", cloudCover: 68 };
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { condition: "rain", icon: "raining", cloudCover: 88 };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { condition: "snow", icon: "snowflake", cloudCover: 78 };
+  if (code >= 95) return { condition: "storm", icon: "lightning-storm", cloudCover: 96 };
+  return { condition: "partlyCloudy", icon: "sun-cloud", cloudCover: 35 };
 }
 
 function computeLightFactors(hour) {
@@ -67,7 +67,7 @@ export class WeatherService {
       source: "fallback",
       tempC: 16,
       condition: "partlyCloudy",
-      icon: "⛅",
+      icon: "sun-cloud",
       cloudCover: 32,
       windSpeed: 10,
       hour,
@@ -125,12 +125,12 @@ export class WeatherService {
     const base = { ...this.liveData };
     if (settings.weatherMode === "manual") {
       const condMap = {
-        clear: { icon: "☀", cloudCover: 8 },
-        partlyCloudy: { icon: "⛅", cloudCover: 42 },
-        cloudy: { icon: "☁", cloudCover: 82 },
-        rain: { icon: "🌧", cloudCover: 90 },
-        snow: { icon: "❄", cloudCover: 78 },
-        fog: { icon: "🌫", cloudCover: 66 },
+        clear: { icon: "sun", cloudCover: 8 },
+        partlyCloudy: { icon: "sun-cloud", cloudCover: 42 },
+        cloudy: { icon: "clouds", cloudCover: 82 },
+        rain: { icon: "raining", cloudCover: 90 },
+        snow: { icon: "snowflake", cloudCover: 78 },
+        fog: { icon: "fog", cloudCover: 66 },
       };
       const cm = condMap[settings.manualCondition] || condMap.clear;
       base.mode = "manual";
@@ -152,7 +152,7 @@ export class WeatherService {
     const lights = computeLightFactors(base.hour);
     // Use moon icon at night if clear/partlyCloudy
     if (lights.isNight && (base.condition === "clear" || base.condition === "partlyCloudy")) {
-      base.icon = base.condition === "clear" ? "🌙" : "☁";
+      base.icon = base.condition === "clear" ? "moon" : "clouds";
     }
     base.showSnowflakes = base.condition === "snow" || base.isChristmasSeason;
     return { ...base, ...lights };

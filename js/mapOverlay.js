@@ -2,6 +2,7 @@
 
 import { store } from "./store.js";
 import { t } from "./i18n.js";
+import { icon } from "./icons.js";
 
 export class MapOverlay {
   constructor(overlayEl, hoverCardEl, compassNeedleEl) {
@@ -68,7 +69,7 @@ export class MapOverlay {
         if (prog.collected > 0) {
           const badge = document.createElement("span");
           badge.className = `pin-badge ${prog.complete ? "is-complete" : "is-progress"}`;
-          badge.textContent = prog.complete ? "♛" : `${prog.collected}/${prog.total}`;
+          badge.innerHTML = prog.complete ? icon("crown", "is-sm") : `${prog.collected}/${prog.total}`;
           hit.appendChild(badge);
         }
       } else {
@@ -78,7 +79,7 @@ export class MapOverlay {
           el.classList.add("is-collected");
           const b = document.createElement("span");
           b.className = "pin-badge is-collected";
-          b.textContent = "✓";
+          b.innerHTML = icon("check-mark", "is-sm");
           hit.appendChild(b);
         }
         if (clues > 0 && !collected) {
@@ -120,14 +121,15 @@ export class MapOverlay {
     if (!this.hoverCard) return;
     if (this.mode === "kingdom") {
       const prog = store.getCollectionProgress(entity);
-      const tagClass = entity.hasMap ? "is-mapped" : "is-folio";
-      const tagText = entity.hasMap ? t("map.mappedTag") : t("map.folioTag");
+      const completeHtml = prog.complete
+        ? `<div class="hover-meta" style="color:var(--gold-shadow); font-weight:700;">${icon("crown", "is-sm")} ${t("map.complete")}</div>`
+        : "";
       this.hoverCard.innerHTML = `
-        <div class="hover-thumb-placeholder">${entity.hasMap ? "🗺" : "📜"}</div>
+        <div class="hover-thumb-placeholder">${icon(entity.hasMap ? "treasure-map" : "tied-scroll", "is-lg")}</div>
         <div class="hover-info">
           <div class="hover-title">${entity.name}</div>
-          <div class="hover-meta">${prog.collected} / ${prog.total} · ${entity.yearIntroduced || ""}</div>
-          <span class="hover-tag ${tagClass}">${prog.complete ? t("map.complete") : tagText}</span>
+          <div class="hover-meta">${prog.collected} / ${prog.total}${entity.yearIntroduced ? ` · ${entity.yearIntroduced}` : ""}</div>
+          ${completeHtml}
         </div>
       `;
     } else {
@@ -135,19 +137,19 @@ export class MapOverlay {
       const clues = store.getClues(entity.id).length;
       const thumb = entity.photo
         ? `<img class="hover-thumb" src="./${entity.photo}" alt="${entity.name}" />`
-        : `<div class="hover-thumb-placeholder">🏠</div>`;
+        : `<div class="hover-thumb-placeholder">${icon("house", "is-lg")}</div>`;
       const meta = [entity.yearIntroducedRaw, entity.originalIssuePrice].filter(Boolean).join(" · ");
-      const tag = collected
-        ? `<span class="hover-tag is-collected">✓ ${t("map.collectedTag")}</span>`
+      const statusHtml = collected
+        ? `<div class="hover-meta" style="color:var(--seal-base); font-weight:700;">${icon("check-mark", "is-sm")} ${t("map.collectedTag")}</div>`
         : clues > 0
-          ? `<span class="hover-tag is-mapped">${clues} ${t("map.cluesBadge")}</span>`
-          : `<span class="hover-tag is-folio">${t("map.clickExplore")}</span>`;
+          ? `<div class="hover-meta" style="color:var(--status-clue); font-weight:700;">${icon("compass", "is-sm")} ${clues} ${t("map.cluesBadge")}</div>`
+          : "";
       this.hoverCard.innerHTML = `
         ${thumb}
         <div class="hover-info">
           <div class="hover-title">${entity.name}</div>
           <div class="hover-meta">${meta}</div>
-          ${tag}
+          ${statusHtml}
         </div>
       `;
     }
