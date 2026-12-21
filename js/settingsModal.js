@@ -1,6 +1,7 @@
 /* Settings Modal: Language EN/ES, Live vs Manual Weather Preview, Optional Search API, Backup JSON */
 
 import { store } from "./store.js";
+import { weather } from "./weather.js";
 import { audio } from "./audio.js";
 import { t } from "./i18n.js";
 import { icon } from "./icons.js";
@@ -41,6 +42,7 @@ export class SettingsModal {
   render() {
     if (!this.backdropEl) return;
     const s = store.state.settings;
+    const moonPhase = weather.getActiveEnvironment(s).moonPhase;
 
     this.backdropEl.innerHTML = `
       <div class="sheet-modal is-narrow parchment-surface" role="dialog" aria-modal="true" aria-label="${t("settings.title")}">
@@ -110,6 +112,11 @@ export class SettingsModal {
                 </select>
               </div>
             </div>
+            ${
+              moonPhase
+                ? `<div class="settings-lunar-info" id="set-lunar-info">${icon("moon", "is-sm")} <span>${t("settings.lunarPhase")}: <strong>${t(`moon.${moonPhase.phaseKey}`)}</strong> (${moonPhase.illuminationPct}%)</span></div>`
+                : ""
+            }
           </div>
 
           <!-- Optional Search API -->

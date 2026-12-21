@@ -82,6 +82,14 @@ const FRAGMENT_SHADER = `
   uniform float uRevealProgress;
   uniform float uRevealRadius;
 
+  uniform float uMoonBeamStrength;
+  uniform float uMoonCloudMod;
+  uniform vec2 uMoonBeamCenter;
+  uniform float uMoonBeamRadius;
+  uniform vec2 uCursorWorldPos;
+  uniform float uCursorBeamRadius;
+  uniform float uCursorBeamActive;
+
   varying vec2 vUv;
   varying vec2 vWorldPosXY;
   varying float vHeight;
@@ -151,6 +159,24 @@ const FRAGMENT_SHADER = `
     vec3 Lm = normalize(uMoonDir);
     float cloudNoise = fbm(vUv * vec2(4.2, 3.1) + vec2(uTime * 0.022, uTime * 0.009));
     float cloudShadAmt = smoothstep(0.45, 0.80, cloudNoise) * uCloudShadow;
+
+    // Hybrid nocturnal moonlight projection: broad camera-centered sweep + subtle cursor halo
+    float broadPool = 0.0;
+    float cursorHalo = 0.0;
+    float moonPool = 0.0;
+    if (uMoonBeamStrength > 0.005) {
+      vec2 moonAxis = normalize(uMoonDir.xy + vec2(0.001, 0.0));
+      vec2 moonPerp = vec2(-moonAxis.y, moonAxis.x);
+      vec2 dBroad = vWorldPosXY - uMoonBeamCenter;
+      vec2 dBroadElong = vec2(dot(dBroad, moonAxis) * 0.78, dot(dBroad, moonPerp) * 1.05);
+      broadPool = pow(smoothstep(max(0.01, uMoonBeamRadius), 0.0, length(dBroadElong)), 1.25);
+      float moonCloud = 1.0 - smoothstep(0.42, 0.84, cloudNoise) * uMoonCloudMod;
+      broadPool *= moonCloud;
+
+      float dCur = length(vWorldPosXY - uCursorWorldPos);
+      cursorHalo = pow(smoothstep(max(0.01, uCursorBeamRadius), 0.0, dCur), 1.35) * uCursorBeamActive;
+      moonPool = clamp(broadPool * 0.72 + cursorHalo * 0.66, 0.0, 1.0) * uMoonBeamStrength;
+    }
 
     if (dOut > 0.0) {
       // Extended antique parchment atlas margin with subtle paper grain & leather folio edge
@@ -231,8 +257,23 @@ const FRAGMENT_SHADER = `
       // Subtle nocturnal Purkinje (scotopic) cool shift while preserving readable parchment text
       float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
       vec3 gradedAlbedo = mix(albedo, vec3(luma) * vec3(0.74, 0.87, 1.16), uNightFactor * 0.48);
-      vec3 lighting = uAmbientColor + sunContrib + moonContrib;
+      if (moonPool > 0.005) {
+        gradedAlbedo = mix(gradedAlbedo, albedo, moonPool * 0.44 * (1.0 - water * 0.65));
+      }
+
+      vec3 projectedMoon = vec3(0.0);
+      if (moonPool > 0.005) {
+        float moonCast = mix(1.0, calcCastShadow(mapUv, vHeight, Lm), 0.45);
+        vec3 moonBeamCol = vec3(0.82, 0.90, 1.0);
+        float landWeight = mix(1.0, 0.32, water);
+        projectedMoon = moonBeamCol * (0.48 + 0.52 * ndlMoon * moonCast) * moonPool * 0.54 * landWeight;
+      }
+
+      vec3 lighting = uAmbientColor + sunContrib + moonContrib + projectedMoon;
       col = gradedAlbedo * lighting;
+      if (moonPool > 0.005) {
+        col += vec3(0.80, 0.88, 1.0) * smoothstep(0.46, 0.92, vHeight) * moonPool * 0.07 * (1.0 - water);
+      }
 
       // Rich golden-hour warmth & twilight blue-hour kiss
       col = mix(col, col * vec3(1.18, 0.88, 0.60), uGoldenFactor * (1.0 - uNightFactor * 0.5) * 0.52);
@@ -251,6 +292,9 @@ const FRAGMENT_SHADER = `
         float specGain = mix(0.24, 0.055, uNightFactor) + uGoldenFactor * (1.0 - uNightFactor * 0.7) * 0.20;
         col = mix(col, col * mix(vec3(1.0), uWaterTint, 0.52), water * (0.34 + uNightFactor * 0.34));
         col += uWaterSpecColor * sparkle * specGain;
+        if (moonPool > 0.005) {
+          col += vec3(0.74, 0.84, 0.98) * sparkle * water * moonPool * 0.045;
+        }
         col += vec3(0.76, 0.85, 0.95) * rainRing * water * mix(0.32, 0.16, uNightFactor);
 
         if (uStarReflect > 0.04) {
@@ -336,6 +380,9 @@ const FRAGMENT_SHADER = `
         vec3 mistCol = mix(dayMist, nightMist, uNightFactor);
         mistCol = mix(mistCol, mistCol * vec3(1.16, 0.90, 0.66), uGoldenFactor * (1.0 - uNightFactor * 0.5) * 0.42);
         mistCol = mix(mistCol, mistCol * vec3(0.78, 0.86, 1.12), uTwilightFactor * 0.35);
+        if (moonPool > 0.005) {
+          mistCol += vec3(0.07, 0.10, 0.15) * moonPool * 0.48;
+        }
 
         float fogAlpha = clamp(mask * mix(0.74, 0.90, swirl), 0.0, 0.91) * uFogOfWar;
         col = mix(dimMap, mistCol, fogAlpha);
@@ -346,9 +393,10 @@ const FRAGMENT_SHADER = `
       }
     }
 
-    // Atmospheric vignette matching time of day
+    // Atmospheric vignette matching time of day (gently lifted under cursor moon halo at night)
     vec2 edge = abs(clamp(vUv, 0.0, 1.0) - 0.5) * 2.0;
     float vig = smoothstep(0.84, 1.42, length(edge * vec2(0.86, 1.0)));
+    vig *= (1.0 - cursorHalo * uMoonBeamStrength * 0.42);
     col = mix(col, col * (1.0 - uVignetteStrength * 0.55) + uVignetteColor * (uVignetteStrength * 0.25), vig);
 
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -449,6 +497,16 @@ export class MapEngine {
     this.fogActive = false;
     this.fogRevealAnim = null;
 
+    // Hybrid moonlight cursor tracking
+    this.pointerNdcX = 0;
+    this.pointerNdcY = 0;
+    this.pointerActive = false;
+    this.cursorWorldX = 0;
+    this.cursorWorldY = 0;
+    this.cursorBeamActiveCur = 0;
+    this._unprojVec = new THREE.Vector3();
+    this._unprojDir = new THREE.Vector3();
+
     this.init();
   }
 
@@ -511,6 +569,22 @@ export class MapEngine {
     el.addEventListener("pointerup", endDrag);
     el.addEventListener("pointercancel", endDrag);
     el.addEventListener("pointerleave", endDrag);
+
+    // Track pointer across #map-screen (including over interactive hotspot pins) for moonlight halo
+    const mapScreenEl = this.container.parentElement || window;
+    mapScreenEl.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const rect = this.container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      this.pointerNdcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      this.pointerNdcY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      this.pointerActive = true;
+    });
+    if (mapScreenEl !== window) {
+      mapScreenEl.addEventListener("pointerleave", () => {
+        this.pointerActive = false;
+      });
+    }
 
     el.addEventListener(
       "wheel",
@@ -683,6 +757,14 @@ export class MapEngine {
         uRevealOrigin: { value: new THREE.Vector2(0.5, 0.5) },
         uRevealProgress: { value: 0.0 },
         uRevealRadius: { value: 0.25 },
+
+        uMoonBeamStrength: { value: p.moonBeamStrength ?? 0 },
+        uMoonCloudMod: { value: p.moonCloudMod ?? 0.08 },
+        uMoonBeamCenter: { value: new THREE.Vector2(0, 0) },
+        uMoonBeamRadius: { value: 5.5 },
+        uCursorWorldPos: { value: new THREE.Vector2(0, 0) },
+        uCursorBeamRadius: { value: 2.4 },
+        uCursorBeamActive: { value: 0.0 },
       },
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
@@ -1165,6 +1247,23 @@ export class MapEngine {
     this.rafId = null;
   }
 
+  unprojectPointerToMapPlane() {
+    if (!this.camera) return null;
+    this._unprojVec.set(this.pointerNdcX, this.pointerNdcY, 0.5).unproject(this.camera);
+    this._unprojDir.copy(this._unprojVec).sub(this.camera.position);
+    if (Math.abs(this._unprojDir.z) < 1e-5) return null;
+    const t = -this.camera.position.z / this._unprojDir.z;
+    if (t <= 0) return null;
+    const wx = this.camera.position.x + this._unprojDir.x * t;
+    const wy = this.camera.position.y + this._unprojDir.y * t;
+    const hw = this.mapWidthWorld * 0.52;
+    const hh = this.mapHeightWorld * 0.52;
+    return {
+      x: Math.max(-hw, Math.min(hw, wx)),
+      y: Math.max(-hh, Math.min(hh, wy)),
+    };
+  }
+
   update(elapsed, dt) {
     // Smoothly blend astronomical shader uniforms toward the active weather profile
     const sk = Math.min(1, dt * 5.2);
@@ -1203,6 +1302,8 @@ export class MapEngine {
       u.uStarReflect.value = lerpNum(u.uStarReflect.value, p.starReflectStrength, sk);
       u.uRainWetness.value = lerpNum(u.uRainWetness.value, p.rainWetness, sk);
       u.uStormFactor.value = lerpNum(u.uStormFactor.value, p.stormFactor, sk);
+      u.uMoonBeamStrength.value = lerpNum(u.uMoonBeamStrength.value, p.moonBeamStrength ?? 0, sk);
+      u.uMoonCloudMod.value = lerpNum(u.uMoonCloudMod.value, p.moonCloudMod ?? 0.08, sk);
 
       if (this.fogRevealAnim) {
         this.fogRevealAnim.elapsed += dt;
@@ -1237,6 +1338,32 @@ export class MapEngine {
     const camY = this.curY - this.mouseTiltY * tiltAmt * 0.7;
     this.camera.position.set(camX, camY, this.baseCameraZ / Math.max(0.45, this.curZoom));
     this.camera.lookAt(this.curX, this.curY, 0);
+
+    // Update hybrid projected moonlight positions from active camera framing & cursor ray-plane intersection
+    if (this.material?.uniforms?.uMoonBeamCenter) {
+      const u = this.material.uniforms;
+      const visH = 2 * this.camera.position.z * Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
+      const mdx = u.uMoonDir.value.x;
+      const mdy = u.uMoonDir.value.y;
+      u.uMoonBeamCenter.value.set(this.curX + mdx * visH * 0.10, this.curY + mdy * visH * 0.10);
+      u.uMoonBeamRadius.value = visH * 0.62;
+
+      const ck = Math.min(1, dt * 11.0);
+      if (this.pointerActive) {
+        this.camera.updateMatrixWorld();
+        const pt = this.unprojectPointerToMapPlane();
+        if (pt) {
+          this.cursorWorldX += (pt.x - this.cursorWorldX) * ck;
+          this.cursorWorldY += (pt.y - this.cursorWorldY) * ck;
+        }
+        this.cursorBeamActiveCur = lerpNum(this.cursorBeamActiveCur, 1.0, Math.min(1, dt * 7.5));
+      } else {
+        this.cursorBeamActiveCur = lerpNum(this.cursorBeamActiveCur, 0.0, Math.min(1, dt * 5.0));
+      }
+      u.uCursorWorldPos.value.set(this.cursorWorldX, this.cursorWorldY);
+      u.uCursorBeamRadius.value = visH * 0.26;
+      u.uCursorBeamActive.value = this.cursorBeamActiveCur;
+    }
 
     // Animate chimney smoke plumes
     if (this.smokeSystem && this.smokePoints.length > 0) {

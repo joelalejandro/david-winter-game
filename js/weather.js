@@ -142,6 +142,34 @@ export function computeAstronomicalState(hour, season = "spring") {
   };
 }
 
+const REF_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
+const SYNODIC_MONTH_DAYS = 29.53058867;
+
+export function computeMoonPhase(date = new Date()) {
+  const daysSince = (date.getTime() - REF_NEW_MOON_MS) / 86_400_000;
+  const cycle = (((daysSince % SYNODIC_MONTH_DAYS) + SYNODIC_MONTH_DAYS) % SYNODIC_MONTH_DAYS) / SYNODIC_MONTH_DAYS;
+  const illumination = 0.5 * (1 - Math.cos(cycle * Math.PI * 2));
+  const intensity = 0.75 + 0.25 * illumination;
+
+  let phaseKey = "new";
+  if (cycle < 0.0625 || cycle >= 0.9375) phaseKey = "new";
+  else if (cycle < 0.1875) phaseKey = "waxingCrescent";
+  else if (cycle < 0.3125) phaseKey = "firstQuarter";
+  else if (cycle < 0.4375) phaseKey = "waxingGibbous";
+  else if (cycle < 0.5625) phaseKey = "full";
+  else if (cycle < 0.6875) phaseKey = "waningGibbous";
+  else if (cycle < 0.8125) phaseKey = "lastQuarter";
+  else phaseKey = "waningCrescent";
+
+  return {
+    cycle,
+    illumination,
+    illuminationPct: Math.round(illumination * 100),
+    intensity,
+    phaseKey,
+  };
+}
+
 export function buildMapShaderProfile(env) {
   const {
     dayFactor = 1,
@@ -216,6 +244,15 @@ export function buildMapShaderProfile(env) {
   const starReflectStrength = clamp(nightFactor * (1 - cloud * 0.85) * (isRain ? 0 : 1), 0, 1);
   const rainWetness = isStorm ? 0.92 : isRain ? 0.68 : 0;
   const stormFactor = isStorm ? 1.0 : 0.0;
+
+  // Hybrid projected moonlight strength (real lunar phase 0.75-1.0 floor + gentle weather attenuation)
+  const moonIntensity = env.moonPhase?.intensity ?? 0.9;
+  const moonNightAmt = clamp(nightFactor + twilightFactor * 0.48, 0, 1);
+  const weatherAtten = isStorm ? 0.74 : isRain ? 0.78 : isFog ? 0.84 : lerp(1.0, 0.82, cloud);
+  const rawMoonBeam = clamp(moonNightAmt * moonIntensity * weatherAtten, 0, 1.0);
+  const moonBeamStrength = rawMoonBeam < 0.002 ? 0 : rawMoonBeam;
+  const moonCloudMod = clamp(0.06 + cloud * 0.14 + (isStorm ? 0.06 : 0), 0.06, 0.24);
+
   const sceneBgHex = rgbToHexInt(lerp3([0.11, 0.08, 0.06], [0.05, 0.07, 0.12], nightFactor));
 
   return {
@@ -240,6 +277,8 @@ export function buildMapShaderProfile(env) {
     starReflectStrength,
     rainWetness,
     stormFactor,
+    moonBeamStrength,
+    moonCloudMod,
     sceneBgHex,
   };
 }
@@ -367,7 +406,7 @@ export class WeatherService {
     }
     base.showSnowflakes = base.condition === "snow" || base.isChristmasSeason;
 
-    const env = { ...base, ...lights };
+    const env = { ...base, ...lights, moonPhase: computeMoonPhase() };
     env.mapShader = buildMapShaderProfile(env);
     env.titleVeil = getTitleVeilStyle(env);
     return env;

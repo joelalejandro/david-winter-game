@@ -261,6 +261,16 @@ export const STRINGS = {
     "atlas.logUnlock": "Cleared mist over {name}",
     "atlas.logLevelUp": "Reached Level {level} (+1 Key)",
     "atlas.logBonusKey": "Earned +1 bonus Key for completing open regions",
+
+    "settings.lunarPhase": "Lunar phase",
+    "moon.new": "New Moon",
+    "moon.waxingCrescent": "Waxing Crescent",
+    "moon.firstQuarter": "First Quarter",
+    "moon.waxingGibbous": "Waxing Gibbous",
+    "moon.full": "Full Moon",
+    "moon.waningGibbous": "Waning Gibbous",
+    "moon.lastQuarter": "Last Quarter",
+    "moon.waningCrescent": "Waning Crescent",
   },
   es: {
     "title.subtitle": "Un Atlas Vivo de {count} Casitas y Tesoros",
@@ -522,6 +532,16 @@ export const STRINGS = {
     "atlas.logUnlock": "Niebla disipada sobre {name}",
     "atlas.logLevelUp": "Nivel {level} alcanzado (+1 Llave)",
     "atlas.logBonusKey": "Obtenida +1 Llave extra por completar las regiones abiertas",
+
+    "settings.lunarPhase": "Fase lunar",
+    "moon.new": "Luna Nueva",
+    "moon.waxingCrescent": "Creciente Iluminada",
+    "moon.firstQuarter": "Cuarto Creciente",
+    "moon.waxingGibbous": "Gibosa Creciente",
+    "moon.full": "Luna Llena",
+    "moon.waningGibbous": "Gibosa Menguante",
+    "moon.lastQuarter": "Cuarto Menguante",
+    "moon.waningCrescent": "Menguante",
   },
 };
 

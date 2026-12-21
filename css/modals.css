@@ -330,6 +330,23 @@
   margin-top: 4px;
 }
 
+.settings-lunar-info {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(34, 42, 64, 0.08);
+  border: 1px solid rgba(110, 102, 92, 0.24);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.settings-lunar-info strong {
+  color: var(--ink-deep);
+}
+
 /* Locked rows in Ledger & Memory Ribbon */
 .ledger-row.is-locked {
   opacity: 0.68;
