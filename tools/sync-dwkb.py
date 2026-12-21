@@ -167,7 +167,7 @@ def box_blur_2d(arr: np.ndarray, radius: int) -> np.ndarray:
 def optimize_map_and_fx(src_path: Path, slug: str, biome: str = "kingdom") -> tuple[str, str, int, int]:
     ASSETS_MAPS.mkdir(parents=True, exist_ok=True)
     im = Image.open(src_path).convert("RGB")
-    max_w = 2048
+    max_w = 3072 if im.width >= 3000 else 2048
     if im.width > max_w:
         new_h = int(round(im.height * max_w / im.width))
         im_opt = im.resize((max_w, new_h), Image.Resampling.LANCZOS)

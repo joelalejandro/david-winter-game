@@ -1,4 +1,4 @@
-/* Unmapped District "Cartographer's Folio" — Makes all 32 unmapped collections playable from day 1 */
+/* Unmapped District "Cartographer's Folio" — Makes all unmapped collections playable from day 1 */
 
 import { store } from "./store.js";
 import { t } from "./i18n.js";

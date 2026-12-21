@@ -108,7 +108,7 @@ def detect_banner_boxes(img_path: Path, is_winter: bool = False) -> list[tuple[i
     """
     im = Image.open(img_path).convert("RGB")
     full_w, full_h = im.size
-    work_w = 1024
+    work_w = 1600 if full_w >= 2800 else 1024
     work_h = int(round(full_h * work_w / full_w))
     small = im.resize((work_w, work_h), Image.Resampling.LANCZOS)
     arr = np.asarray(small, dtype=np.float32)
@@ -200,7 +200,9 @@ def detect_banner_boxes(img_path: Path, is_winter: bool = False) -> list[tuple[i
                 area_box = bw * bh
                 fill = count / max(1, area_box)
                 # Filter for realistic label banner sizes and rectangularity
-                if 26 <= bw <= 210 and 12 <= bh <= 90 and fill >= 0.42:
+                min_bw = 18 if full_w >= 2800 else 24
+                min_bh = 9 if full_w >= 2800 else 11
+                if min_bw <= bw <= 240 and min_bh <= bh <= 90 and fill >= 0.42:
                     # Check it actually contains dark ink text pixels inside!
                     patch = arr[miny:maxy + 1, minx:maxx + 1]
                     plum = 0.299 * patch[:, :, 0] + 0.587 * patch[:, :, 1] + 0.114 * patch[:, :, 2]
@@ -415,39 +417,48 @@ def match_map(map_id: str, img_path: Path, targets: list[dict], is_winter: bool 
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--maps", type=str, default="", help="Comma-separated collection slugs to process (skips kingdom)")
+    parser.add_argument("--out", type=Path, default=DATA_DIR / "hotspots.json")
+    args = parser.parse_args()
+
+    only_maps = {s.strip() for s in args.maps.split(",") if s.strip()} if args.maps else None
+
     db = json.loads((DATA_DIR / "dwkb.json").read_text(encoding="utf-8"))
     pieces_by_id = {p["id"]: p for p in db["pieces"]}
 
     hotspots = {}
 
-    # 1. Kingdom Map
-    print("Detecting Kingdom Map hotspots (42 districts)...")
-    k_targets = []
-    for c in db["collections"]:
-        aliases = [norm_text(c["name"]), norm_text(c["shortName"])]
-        aliases.extend(norm_text(a) for a in KINGDOM_ALIASES.get(c["id"], []))
-        k_targets.append({
-            "id": c["id"],
-            "label": c["shortName"],
-            "aliases": list(dict.fromkeys(aliases)),
-        })
-    k_res, k_miss = match_map("kingdom", GAME_ROOT / db["kingdom"]["mapImage"], k_targets, is_winter=False)
-    hotspots["kingdom"] = k_res
-    print(f"  kingdom: {len(k_res)}/{len(k_targets)} matched. Missing ({len(k_miss)}): {k_miss}")
+    if not only_maps:
+        # 1. Kingdom Map
+        print("Detecting Kingdom Map hotspots (42 districts)...")
+        k_targets = []
+        for c in db["collections"]:
+            aliases = [norm_text(c["name"]), norm_text(c["shortName"])]
+            aliases.extend(norm_text(a) for a in KINGDOM_ALIASES.get(c["id"], []))
+            k_targets.append({
+                "id": c["id"],
+                "label": c["shortName"],
+                "aliases": list(dict.fromkeys(aliases)),
+            })
+        k_res, k_miss = match_map("kingdom", GAME_ROOT / db["kingdom"]["mapImage"], k_targets, is_winter=False)
+        hotspots["kingdom"] = k_res
+        print(f"  kingdom: {len(k_res)}/{len(k_targets)} matched. Missing ({len(k_miss)}): {k_miss}")
 
-    # 2. 10 District Maps
+    # 2. District Maps
     for c in db["collections"]:
         if not c["hasMap"]:
+            continue
+        if only_maps is not None and c["id"] not in only_maps:
             continue
         p_targets = []
         for pid in c["pieceIds"]:
             p = pieces_by_id[pid]
             al = [norm_text(p["name"]), norm_text(p["sortName"])]
-            # Remove parenthetical suffix as an alias fallback
             no_paren = norm_text(re.sub(r"\([^)]*\)", "", p["name"]))
             if no_paren and no_paren not in al:
                 al.append(no_paren)
-            # Also handle "&" vs "and", "The" stripped
             no_the = re.sub(r"^the\s+", "", norm_text(p["name"]))
             if no_the and no_the not in al:
                 al.append(no_the)
@@ -459,9 +470,9 @@ def main():
         is_winter = c["biome"] == "winter"
         res, miss = match_map(c["id"], GAME_ROOT / c["mapImage"], p_targets, is_winter=is_winter)
         hotspots[c["id"]] = res
-        print(f"  {c['id']}: {len(res)}/{len(p_targets)} matched. Missing ({len(miss)}): {miss[:10]}{'...' if len(miss) > 10 else ''}")
+        print(f"  {c['id']}: {len(res)}/{len(p_targets)} matched. Missing ({len(miss)}): {miss[:12]}{'...' if len(miss) > 12 else ''}")
 
-    out = DATA_DIR / "hotspots.json"
+    out = args.out
     out.write_text(json.dumps(hotspots, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved {out} and debug overlays in {DEBUG_DIR}")
 

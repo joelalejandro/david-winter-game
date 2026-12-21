@@ -2729,5 +2729,2885 @@
       "h": 0.036,
       "source": "curated"
     }
+  ],
+  "the-crack-the-code-collection": [
+    {
+      "id": "the-crack-the-code-collection__carat-croft",
+      "label": "Carat Croft",
+      "x": 0.691,
+      "y": 0.533,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-crack-the-code-collection__the-assayers-tower",
+      "label": "The Assayers Tower",
+      "x": 0.728,
+      "y": 0.296,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-crack-the-code-collection__the-kings-fissure",
+      "label": "The King's Fissure",
+      "x": 0.491,
+      "y": 0.629,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-crack-the-code-collection__treasure-cove",
+      "label": "Treasure Cove",
+      "x": 0.24,
+      "y": 0.816,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-david-winter-cameos": [
+    {
+      "id": "the-david-winter-cameos__barley-malt-kiln",
+      "label": "Barley Malt Kiln",
+      "x": 0.84,
+      "y": 0.168,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__brooklet-bridge",
+      "label": "Brooklet Bridge",
+      "x": 0.415,
+      "y": 0.194,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__diorama-bright-version",
+      "label": "Diorama (Bright Version)",
+      "x": 0.635,
+      "y": 0.198,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__diorama-light-version",
+      "label": "Diorama (Light Version)",
+      "x": 0.134,
+      "y": 0.48,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__greenwood-wagon",
+      "label": "Greenwood Wagon",
+      "x": 0.365,
+      "y": 0.492,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__lych-gate",
+      "label": "Lych Gate",
+      "x": 0.52,
+      "y": 0.443,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__market-day",
+      "label": "Market Day",
+      "x": 0.866,
+      "y": 0.402,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__one-man-jail",
+      "label": "One Man Jail",
+      "x": 0.236,
+      "y": 0.629,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__penny-wishing-well",
+      "label": "Penny Wishing Well",
+      "x": 0.713,
+      "y": 0.537,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__poultry-ark",
+      "label": "Poultry Ark",
+      "x": 0.149,
+      "y": 0.806,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__saddle-steps",
+      "label": "Saddle Steps",
+      "x": 0.363,
+      "y": 0.814,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__the-potting-shed",
+      "label": "The Potting Shed",
+      "x": 0.542,
+      "y": 0.774,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__the-privy",
+      "label": "The Privy",
+      "x": 0.88,
+      "y": 0.725,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-cameos__welsh-pig-pen",
+      "label": "Welsh Pig Pen",
+      "x": 0.721,
+      "y": 0.835,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-david-winter-plate-collection": [
+    {
+      "id": "the-david-winter-plate-collection__a-christmas-carol",
+      "label": "A Christmas Carol",
+      "x": 0.495,
+      "y": 0.276,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-plate-collection__chichester-cross",
+      "label": "Chichester Cross",
+      "x": 0.81,
+      "y": 0.538,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-plate-collection__cotswold-village",
+      "label": "Cotswold Village",
+      "x": 0.708,
+      "y": 0.333,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-plate-collection__dove-cottage",
+      "label": "Dove Cottage",
+      "x": 0.19,
+      "y": 0.562,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-plate-collection__ebenezer-scrooges-counting-house",
+      "label": "Ebenezer Scrooges Counting House",
+      "x": 0.725,
+      "y": 0.742,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-plate-collection__little-forge",
+      "label": "Little Forge",
+      "x": 0.29,
+      "y": 0.376,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-plate-collection__little-mill",
+      "label": "Little Mill",
+      "x": 0.495,
+      "y": 0.858,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-plate-collection__the-old-curiosity-shop",
+      "label": "The Old Curiosity Shop",
+      "x": 0.275,
+      "y": 0.778,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-david-winter-scenes": [
+    {
+      "id": "the-david-winter-scenes__at-rose-cottage",
+      "label": "At Rose Cottage",
+      "x": 0.382,
+      "y": 0.34,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-scenes__at-the-bakehouse",
+      "label": "At The Bakehouse",
+      "x": 0.656,
+      "y": 0.48,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-scenes__at-the-bothy",
+      "label": "At The Bothy",
+      "x": 0.175,
+      "y": 0.674,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-david-winter-scenes__charles-dickens-christmas-scene",
+      "label": "Charles Dickens Christmas Scene",
+      "x": 0.745,
+      "y": 0.822,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-dinner-party-collection": [
+    {
+      "id": "the-dinner-party-collection__the-bombay-duck",
+      "label": "The Bombay Duck",
+      "x": 0.354,
+      "y": 0.448,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-dinner-party-collection__the-cheshire-cheese",
+      "label": "The Cheshire Cheese",
+      "x": 0.578,
+      "y": 0.385,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-dinner-party-collection__the-harvest-moon",
+      "label": "The Harvest Moon",
+      "x": 0.761,
+      "y": 0.569,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-dinner-party-collection__the-hot-pot",
+      "label": "The Hot Pot",
+      "x": 0.26,
+      "y": 0.695,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-dinner-party-collection__the-smoked-salmon",
+      "label": "The Smoked Salmon",
+      "x": 0.531,
+      "y": 0.816,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-dinner-party-collection__the-wheatsheaf",
+      "label": "The Wheatsheaf",
+      "x": 0.123,
+      "y": 0.653,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-eccentrics-collection": [
+    {
+      "id": "the-eccentrics-collection__guano-heights",
+      "label": "Guano Heights",
+      "x": 0.155,
+      "y": 0.47,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__hornblowers",
+      "label": "Hornblower's",
+      "x": 0.292,
+      "y": 0.402,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__knights-folly",
+      "label": "Knight's Folly",
+      "x": 0.52,
+      "y": 0.251,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__the-beachcombers",
+      "label": "The Beachcomber's",
+      "x": 0.165,
+      "y": 0.844,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__the-genie-in-the-lamp",
+      "label": "The Genie in the Lamp",
+      "x": 0.875,
+      "y": 0.405,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__the-pineapple-pit",
+      "label": "The Pineapple Pit",
+      "x": 0.865,
+      "y": 0.684,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__the-recluses",
+      "label": "The Recluse's",
+      "x": 0.605,
+      "y": 0.465,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__the-silk-emporium",
+      "label": "The Silk Emporium",
+      "x": 0.715,
+      "y": 0.84,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__the-steam-roller",
+      "label": "The Steam Roller",
+      "x": 0.65,
+      "y": 0.635,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-eccentrics-collection__the-tree-house",
+      "label": "The Tree House",
+      "x": 0.742,
+      "y": 0.25,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-english-village-collection": [
+    {
+      "id": "the-english-village-collection__crystal-cottage",
+      "label": "Crystal Cottage",
+      "x": 0.35,
+      "y": 0.172,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__glebe-cottage",
+      "label": "Glebe Cottage",
+      "x": 0.517,
+      "y": 0.189,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__one-acre-cottage",
+      "label": "One Acre Cottage",
+      "x": 0.876,
+      "y": 0.17,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-cat-and-pipe-inn",
+      "label": "The 'Cat and Pipe' Inn",
+      "x": 0.395,
+      "y": 0.422,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-chandlery",
+      "label": "The Chandlery",
+      "x": 0.634,
+      "y": 0.391,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-church-and-vestry",
+      "label": "The Church and Vestry",
+      "x": 0.838,
+      "y": 0.38,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-constabulary",
+      "label": "The Constabulary",
+      "x": 0.14,
+      "y": 0.501,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-engine-house",
+      "label": "The Engine House",
+      "x": 0.295,
+      "y": 0.851,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-engine-house-disney-version",
+      "label": "The Engine House (Disney Version)",
+      "x": 0.714,
+      "y": 0.168,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-hall",
+      "label": "The Hall",
+      "x": 0.32,
+      "y": 0.631,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-post-office",
+      "label": "The Post Office",
+      "x": 0.553,
+      "y": 0.583,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-quacks-cottage",
+      "label": "The Quack's Cottage",
+      "x": 0.829,
+      "y": 0.578,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-rectory",
+      "label": "The Rectory",
+      "x": 0.125,
+      "y": 0.779,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-seminary",
+      "label": "The Seminary",
+      "x": 0.47,
+      "y": 0.822,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-smithy",
+      "label": "The Smithy",
+      "x": 0.673,
+      "y": 0.785,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-english-village-collection__the-tannery",
+      "label": "The Tannery",
+      "x": 0.864,
+      "y": 0.787,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-forest-of-dean-collection": [
+    {
+      "id": "the-forest-of-dean-collection__abbey-ruins",
+      "label": "Abbey Ruins",
+      "x": 0.308,
+      "y": 0.513,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-forest-of-dean-collection__fire-watchers-tower",
+      "label": "Fire Watcher's Tower",
+      "x": 0.392,
+      "y": 0.22,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-forest-of-dean-collection__forest-of-dean-mine",
+      "label": "Forest of Dean Mine",
+      "x": 0.858,
+      "y": 0.477,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-forest-of-dean-collection__the-artists-studio",
+      "label": "The Artist's Studio",
+      "x": 0.592,
+      "y": 0.65,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-forest-of-dean-collection__the-citadel",
+      "label": "The Citadel",
+      "x": 0.654,
+      "y": 0.293,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-forest-of-dean-collection__the-observatory",
+      "label": "The Observatory",
+      "x": 0.159,
+      "y": 0.819,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-forest-of-dean-collection__the-sawmill",
+      "label": "The Sawmill",
+      "x": 0.84,
+      "y": 0.804,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-garden-cottages-of-england-collection": [
+    {
+      "id": "the-garden-cottages-of-england-collection__spencer-hall-gardens",
+      "label": "Spencer Hall Gardens",
+      "x": 0.547,
+      "y": 0.351,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-garden-cottages-of-england-collection__spencer-hall-gardens-premier-version",
+      "label": "Spencer Hall Gardens (Premier Version)",
+      "x": 0.793,
+      "y": 0.36,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-garden-cottages-of-england-collection__the-park",
+      "label": "The Park",
+      "x": 0.215,
+      "y": 0.579,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-garden-cottages-of-england-collection__the-park-premier-version",
+      "label": "The Park (Premier Version)",
+      "x": 0.316,
+      "y": 0.81,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-garden-cottages-of-england-collection__willow-gardens",
+      "label": "Willow Gardens",
+      "x": 0.812,
+      "y": 0.75,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-garden-cottages-of-england-collection__willow-gardens-premier-version",
+      "label": "Willow Gardens (Premier Version)",
+      "x": 0.317,
+      "y": 0.29,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-grand-tour-collection": [
+    {
+      "id": "the-grand-tour-collection__azay-le-rideau",
+      "label": "Azay-le-Rideau",
+      "x": 0.654,
+      "y": 0.629,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-grand-tour-collection__burg-eltz",
+      "label": "Burg Eltz",
+      "x": 0.352,
+      "y": 0.326,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-grand-tour-collection__gateway-to-prague",
+      "label": "Gateway to Prague",
+      "x": 0.6,
+      "y": 0.376,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-grand-tour-collection__venetian-palace",
+      "label": "Venetian Palace",
+      "x": 0.295,
+      "y": 0.844,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-haunted-house-collection": [
+    {
+      "id": "the-haunted-house-collection__casterton-railway-station",
+      "label": "Casterton Railway Station",
+      "x": 0.425,
+      "y": 0.511,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-haunted-house-collection__phantoms-ruin",
+      "label": "Phantom's Ruin",
+      "x": 0.816,
+      "y": 0.415,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-haunted-house-collection__the-house-of-usher",
+      "label": "The House of Usher",
+      "x": 0.335,
+      "y": 0.29,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-haunted-house-collection__the-priory-of-lost-souls",
+      "label": "The Priory of Lost Souls",
+      "x": 0.291,
+      "y": 0.875,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-heart-of-england-series": [
+    {
+      "id": "the-heart-of-england-series__blackfriars-grange",
+      "label": "Blackfriars Grange",
+      "x": 0.382,
+      "y": 0.466,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__craftsmens-cottages",
+      "label": "Craftsmens Cottages",
+      "x": 0.58,
+      "y": 0.542,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__craftsmens-cottages-tan-roof-version",
+      "label": "Craftsmens Cottages (Tan Roof Version)",
+      "x": 0.375,
+      "y": 0.642,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__meadow-bank-cottage",
+      "label": "Meadow Bank Cottage",
+      "x": 0.391,
+      "y": 0.848,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__shirehall",
+      "label": "Shirehall",
+      "x": 0.556,
+      "y": 0.341,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__st-georges-church",
+      "label": "St George's Church",
+      "x": 0.829,
+      "y": 0.651,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__the-apothecarys-shop",
+      "label": "The Apothecarys Shop",
+      "x": 0.19,
+      "y": 0.526,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__the-hogs-head-beer-house",
+      "label": "The Hogs Head Beer House",
+      "x": 0.175,
+      "y": 0.761,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__the-schoolhouse",
+      "label": "The Schoolhouse",
+      "x": 0.793,
+      "y": 0.838,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__vicarage",
+      "label": "Vicarage",
+      "x": 0.879,
+      "y": 0.772,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__windmill",
+      "label": "Windmill",
+      "x": 0.254,
+      "y": 0.373,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-heart-of-england-series__yeomans-farm-house",
+      "label": "Yeoman's Farm House",
+      "x": 0.822,
+      "y": 0.341,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-irish-collection": [
+    {
+      "id": "the-irish-collection__fogartys",
+      "label": "Fogartys",
+      "x": 0.408,
+      "y": 0.703,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-irish-collection__irish-round-tower",
+      "label": "Irish Round Tower",
+      "x": 0.654,
+      "y": 0.335,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-irish-collection__murphys",
+      "label": "Murphys",
+      "x": 0.837,
+      "y": 0.606,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-irish-collection__odonovans-castle",
+      "label": "O'Donovan's Castle",
+      "x": 0.251,
+      "y": 0.471,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-irish-collection__only-a-span-apart",
+      "label": "Only A Span Apart",
+      "x": 0.63,
+      "y": 0.625,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-irish-collection__secret-shebeen",
+      "label": "Secret Shebeen",
+      "x": 0.512,
+      "y": 0.743,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-king-arthur-collection": [
+    {
+      "id": "the-king-arthur-collection__dagonet-the-fools",
+      "label": "Dagonet The Fools",
+      "x": 0.824,
+      "y": 0.858,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__mabons-house",
+      "label": "Mabon's House",
+      "x": 0.491,
+      "y": 0.692,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__merlins-castle",
+      "label": "Merlin's Castle",
+      "x": 0.6,
+      "y": 0.316,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__mordreds-cottage",
+      "label": "Mordred's Cottage",
+      "x": 0.104,
+      "y": 0.893,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__morgan-le-fay",
+      "label": "Morgan Le Fay",
+      "x": 0.281,
+      "y": 0.625,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__nimues-tower",
+      "label": "Nimue's Tower",
+      "x": 0.415,
+      "y": 0.295,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__sir-griflets-hovel",
+      "label": "Sir Griflet's Hovel",
+      "x": 0.556,
+      "y": 0.459,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__sir-percevals",
+      "label": "Sir Perceval's",
+      "x": 0.63,
+      "y": 0.735,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__sir-tristans",
+      "label": "Sir Tristan's",
+      "x": 0.865,
+      "y": 0.707,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__the-refectory",
+      "label": "The Refectory",
+      "x": 0.398,
+      "y": 0.88,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-king-arthur-collection__the-royal-box",
+      "label": "The Royal Box",
+      "x": 0.785,
+      "y": 0.596,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-main-collection": [
+    {
+      "id": "the-main-collection__alms-houses",
+      "label": "Alms Houses",
+      "x": 0.774,
+      "y": 0.405,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__audreys-tea-room",
+      "label": "Audrey's Tea Room",
+      "x": 0.264,
+      "y": 0.726,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__audreys-tea-shop",
+      "label": "Audrey's Tea Shop",
+      "x": 0.321,
+      "y": 0.799,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__benbows-farmhouse-hertfordshire",
+      "label": "Benbow's Farmhouse Hertfordshire",
+      "x": 0.875,
+      "y": 0.606,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__brookside-hamlet",
+      "label": "Brookside Hamlet",
+      "x": 0.1,
+      "y": 0.459,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__castle-gate",
+      "label": "Castle Gate",
+      "x": 0.267,
+      "y": 0.597,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__castle-in-the-air",
+      "label": "Castle in the Air",
+      "x": 0.056,
+      "y": 0.74,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__castle-keep",
+      "label": "Castle Keep",
+      "x": 0.326,
+      "y": 0.29,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__chichester-cross",
+      "label": "Chichester Cross",
+      "x": 0.344,
+      "y": 0.184,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__coaching-inn",
+      "label": "Coaching Inn",
+      "x": 0.376,
+      "y": 0.114,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__coopers-cottage",
+      "label": "Coopers Cottage",
+      "x": 0.539,
+      "y": 0.653,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__cornish-cottage",
+      "label": "Cornish Cottage",
+      "x": 0.391,
+      "y": 0.214,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__cornish-tin-mine",
+      "label": "Cornish Tin Mine",
+      "x": 0.826,
+      "y": 0.356,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__cotswold-cottage",
+      "label": "Cotswold Cottage",
+      "x": 0.165,
+      "y": 0.497,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__cotswold-village",
+      "label": "Cotswold Village",
+      "x": 0.231,
+      "y": 0.472,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__crofters-cottage",
+      "label": "Crofters Cottage",
+      "x": 0.761,
+      "y": 0.59,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__davids-gate",
+      "label": "David's Gate",
+      "x": 0.339,
+      "y": 0.895,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__double-oast",
+      "label": "Double Oast",
+      "x": 0.453,
+      "y": 0.268,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__dove-cottage",
+      "label": "Dove Cottage",
+      "x": 0.427,
+      "y": 0.12,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__drovers-cottage",
+      "label": "Drovers Cottage",
+      "x": 0.242,
+      "y": 0.362,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__fair-well-cottage",
+      "label": "Fair-Well Cottage",
+      "x": 0.794,
+      "y": 0.869,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__fairytale-castle",
+      "label": "Fairytale Castle",
+      "x": 0.29,
+      "y": 0.356,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__falstaffs-manor",
+      "label": "Falstaff's Manor",
+      "x": 0.775,
+      "y": 0.509,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__fishermans-wharf",
+      "label": "Fisherman's Wharf",
+      "x": 0.838,
+      "y": 0.499,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__gallows-gate",
+      "label": "Gallows Gate",
+      "x": 0.13,
+      "y": 0.903,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__green-dragon-pub",
+      "label": "Green Dragon Pub",
+      "x": 0.871,
+      "y": 0.456,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__guardian-castle",
+      "label": "Guardian Castle",
+      "x": 0.44,
+      "y": 0.72,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__guardian-castle-premier-version",
+      "label": "Guardian Castle (Premier Version)",
+      "x": 0.481,
+      "y": 0.676,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__guineveres-castle",
+      "label": "Guinevere's Castle",
+      "x": 0.611,
+      "y": 0.731,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__guineveres-castle-premier-version",
+      "label": "Guinevere's Castle (Premier Version)",
+      "x": 0.611,
+      "y": 0.818,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__hang-on-george",
+      "label": "Hang On George",
+      "x": 0.511,
+      "y": 0.88,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__haunted-house",
+      "label": "Haunted House",
+      "x": 0.66,
+      "y": 0.774,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__haybarn",
+      "label": "Haybarn",
+      "x": 0.891,
+      "y": 0.34,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__hereward-the-wakes-castle",
+      "label": "Hereward the Wake's Castle",
+      "x": 0.902,
+      "y": 0.728,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__hermits-humblehome",
+      "label": "Hermits Humblehome",
+      "x": 0.582,
+      "y": 0.517,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__hertford-court",
+      "label": "Hertford Court",
+      "x": 0.939,
+      "y": 0.338,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__house-of-the-master-mason",
+      "label": "House of the Master Mason",
+      "x": 0.293,
+      "y": 0.522,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__inglenook-cottage",
+      "label": "Inglenook Cottage",
+      "x": 0.115,
+      "y": 0.752,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__ivy-cottage",
+      "label": "Ivy Cottage",
+      "x": 0.324,
+      "y": 0.421,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__jo-anns-fancy",
+      "label": "Jo Ann's Fancy",
+      "x": 0.576,
+      "y": 0.896,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__kent-cottage",
+      "label": "Kent Cottage",
+      "x": 0.592,
+      "y": 0.61,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__king-canute",
+      "label": "King Canute",
+      "x": 0.647,
+      "y": 0.903,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__little-forge",
+      "label": "Little Forge",
+      "x": 0.497,
+      "y": 0.091,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__little-market",
+      "label": "Little Market",
+      "x": 0.565,
+      "y": 0.092,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__little-mill-version-1",
+      "label": "Little Mill (Version 1)",
+      "x": 0.625,
+      "y": 0.12,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__little-mill-version-2",
+      "label": "Little Mill (Version 2)",
+      "x": 0.688,
+      "y": 0.114,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__lovers-tryst",
+      "label": "Lover's Tryst",
+      "x": 0.688,
+      "y": 0.713,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__market-street",
+      "label": "Market Street",
+      "x": 0.754,
+      "y": 0.091,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__milestone-cottage",
+      "label": "Milestone Cottage",
+      "x": 0.927,
+      "y": 0.815,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__mill-house-version-1",
+      "label": "Mill House (Version 1)",
+      "x": 0.807,
+      "y": 0.122,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__mill-house-version-2",
+      "label": "Mill House (Version 2)",
+      "x": 0.861,
+      "y": 0.155,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__miners-cottage",
+      "label": "Miners Cottage",
+      "x": 0.386,
+      "y": 0.335,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__moonlight-haven",
+      "label": "Moonlight Haven",
+      "x": 0.172,
+      "y": 0.808,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__moorland-cottage",
+      "label": "Moorland Cottage",
+      "x": 0.398,
+      "y": 0.459,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__pilgrims-rest",
+      "label": "Pilgrims Rest",
+      "x": 0.939,
+      "y": 0.469,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__plum-cottage",
+      "label": "Plum Cottage",
+      "x": 0.376,
+      "y": 0.741,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__provencal-one",
+      "label": "Provencal One",
+      "x": 0.481,
+      "y": 0.181,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__provencal-two",
+      "label": "Provencal Two",
+      "x": 0.52,
+      "y": 0.254,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__quayside",
+      "label": "Quayside",
+      "x": 0.867,
+      "y": 0.092,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__rose-cottage",
+      "label": "Rose Cottage",
+      "x": 0.916,
+      "y": 0.126,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__sabrinas-cottage",
+      "label": "Sabrina's Cottage",
+      "x": 0.448,
+      "y": 0.404,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__single-oast",
+      "label": "Single Oast",
+      "x": 0.558,
+      "y": 0.185,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__single-oast-grey-roof-version",
+      "label": "Single Oast (Grey Roof Version)",
+      "x": 0.62,
+      "y": 0.236,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__snow-cottage",
+      "label": "Snow Cottage",
+      "x": 0.32,
+      "y": 0.646,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__spinners-cottage",
+      "label": "Spinners Cottage",
+      "x": 0.371,
+      "y": 0.538,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__squires-hall",
+      "label": "Squires Hall",
+      "x": 0.654,
+      "y": 0.616,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__st-george-and-the-dragon",
+      "label": "St George and the Dragon",
+      "x": 0.947,
+      "y": 0.716,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__st-pauls-cathedral",
+      "label": "St Paul's Cathedral",
+      "x": 0.635,
+      "y": 0.319,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__stratford-house",
+      "label": "Stratford House",
+      "x": 0.688,
+      "y": 0.219,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__suffolk-house",
+      "label": "Suffolk House",
+      "x": 0.69,
+      "y": 0.556,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__sussex-cottage",
+      "label": "Sussex Cottage",
+      "x": 0.464,
+      "y": 0.494,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-bakehouse",
+      "label": "The Bakehouse",
+      "x": 0.064,
+      "y": 0.517,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-blacksmiths",
+      "label": "The Blacksmith's",
+      "x": 0.499,
+      "y": 0.355,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-blacksmiths-tan-roof-version",
+      "label": "The Blacksmith's (Tan Roof Version)",
+      "x": 0.562,
+      "y": 0.35,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-bothy",
+      "label": "The Bothy",
+      "x": 0.075,
+      "y": 0.629,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-chapel",
+      "label": "The Chapel",
+      "x": 0.401,
+      "y": 0.614,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-cotton-mill",
+      "label": "The Cotton Mill",
+      "x": 0.136,
+      "y": 0.624,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-cotton-mill-grey-roof-version",
+      "label": "The Cotton Mill (Grey Roof Version)",
+      "x": 0.191,
+      "y": 0.556,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-dower-house",
+      "label": "The Dower House",
+      "x": 0.583,
+      "y": 0.443,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-druids-fortress",
+      "label": "The Druid's Fortress",
+      "x": 0.722,
+      "y": 0.901,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-forge",
+      "label": "The Forge",
+      "x": 0.249,
+      "y": 0.172,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-golf-clubhouse",
+      "label": "The Golf Clubhouse",
+      "x": 0.727,
+      "y": 0.668,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-grange",
+      "label": "The Grange",
+      "x": 0.94,
+      "y": 0.604,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-house-on-top",
+      "label": "The House On Top",
+      "x": 0.64,
+      "y": 0.412,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-labyrinth",
+      "label": "The Labyrinth",
+      "x": 0.874,
+      "y": 0.85,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-old-curiosity-shop",
+      "label": "The Old Curiosity Shop",
+      "x": 0.701,
+      "y": 0.31,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-old-distillery",
+      "label": "The Old Distillery",
+      "x": 0.656,
+      "y": 0.483,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-parsonage",
+      "label": "The Parsonage",
+      "x": 0.461,
+      "y": 0.589,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-village",
+      "label": "The Village",
+      "x": 0.759,
+      "y": 0.195,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-village-shop",
+      "label": "The Village Shop",
+      "x": 0.699,
+      "y": 0.396,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__the-weavers-lodgings",
+      "label": "The Weaver's Lodgings",
+      "x": 0.203,
+      "y": 0.706,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__there-was-a-crooked-house",
+      "label": "There Was A Crooked House",
+      "x": 0.818,
+      "y": 0.612,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__there-was-a-narrow-house",
+      "label": "There Was A Narrow House",
+      "x": 0.735,
+      "y": 0.776,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__three-ducks-inn",
+      "label": "Three Ducks Inn",
+      "x": 0.246,
+      "y": 0.252,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__tollkeepers-cottage",
+      "label": "Tollkeepers Cottage",
+      "x": 0.523,
+      "y": 0.508,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__toms-yard",
+      "label": "Tom's Yard",
+      "x": 0.074,
+      "y": 0.855,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__trainspotters",
+      "label": "Trainspotter's",
+      "x": 0.391,
+      "y": 0.883,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__treasures-of-egypt",
+      "label": "Treasures of Egypt",
+      "x": 0.446,
+      "y": 0.854,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__triple-oast",
+      "label": "Triple Oast",
+      "x": 0.761,
+      "y": 0.305,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__triple-oast-grey-roof-version",
+      "label": "Triple Oast (Grey Roof Version)",
+      "x": 0.822,
+      "y": 0.236,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__tudor-manor-house",
+      "label": "Tudor Manor House",
+      "x": 0.883,
+      "y": 0.244,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__tythe-barn",
+      "label": "Tythe Barn",
+      "x": 0.939,
+      "y": 0.221,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__watts-cottage",
+      "label": "Watt's Cottage",
+      "x": 0.2,
+      "y": 0.89,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__welcome-home-cottage",
+      "label": "Welcome Home Cottage",
+      "x": 0.488,
+      "y": 0.776,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__welcome-home-cottage-military-version",
+      "label": "Welcome Home Cottage (Military Version)",
+      "x": 0.544,
+      "y": 0.772,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__wellstead-cottage",
+      "label": "Wellstead Cottage",
+      "x": 0.269,
+      "y": 0.887,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__william-shakespeares-birthplace",
+      "label": "William Shakespeare's Birthplace",
+      "x": 0.728,
+      "y": 0.48,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__wine-merchant",
+      "label": "Wine Merchant",
+      "x": 0.292,
+      "y": 0.208,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__woodcutters-cottage",
+      "label": "Woodcutters Cottage",
+      "x": 0.21,
+      "y": 0.629,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__wreckers-cottages",
+      "label": "Wreckers Cottages",
+      "x": 0.803,
+      "y": 0.708,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-main-collection__wreckers-cottages-premier-version",
+      "label": "Wreckers Cottages (Premier Version)",
+      "x": 0.851,
+      "y": 0.793,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-midlands-collection": [
+    {
+      "id": "the-midlands-collection__derbyshire-mill",
+      "label": "Derbyshire Mill",
+      "x": 0.649,
+      "y": 0.408,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-midlands-collection__gunsmiths-cottage",
+      "label": "Gunsmiths Cottage",
+      "x": 0.2,
+      "y": 0.722,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-midlands-collection__lacemakers-cottage",
+      "label": "Lacemakers Cottage",
+      "x": 0.649,
+      "y": 0.707,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-midlands-collection__lock-keepers-cottage",
+      "label": "Lock-Keepers Cottage",
+      "x": 0.436,
+      "y": 0.638,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-midlands-collection__miners-row",
+      "label": "Miners Row",
+      "x": 0.228,
+      "y": 0.864,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-midlands-collection__the-bottle-kilns",
+      "label": "The Bottle Kilns",
+      "x": 0.369,
+      "y": 0.478,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-mystical-castles-of-britain-collection": [
+    {
+      "id": "the-mystical-castles-of-britain-collection__daresbury-castle",
+      "label": "Daresbury Castle",
+      "x": 0.796,
+      "y": 0.622,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-mystical-castles-of-britain-collection__halidon-hill",
+      "label": "Halidon Hill",
+      "x": 0.793,
+      "y": 0.278,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-mystical-castles-of-britain-collection__hotspurs-keep",
+      "label": "Hotspur's Keep",
+      "x": 0.548,
+      "y": 0.542,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-mystical-castles-of-britain-collection__looking-for-george",
+      "label": "Looking for George",
+      "x": 0.577,
+      "y": 0.912,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-mystical-castles-of-britain-collection__myton-tower",
+      "label": "Myton Tower",
+      "x": 0.562,
+      "y": 0.258,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-mystical-castles-of-britain-collection__queen-boadiceas-castle",
+      "label": "Queen Boadicea's Castle",
+      "x": 0.245,
+      "y": 0.82,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-mystical-castles-of-britain-collection__the-astrologers-castle",
+      "label": "The Astrologers Castle",
+      "x": 0.34,
+      "y": 0.435,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-mystical-castles-of-britain-collection__witchs-castle",
+      "label": "Witch's Castle",
+      "x": 0.165,
+      "y": 0.542,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-pilgrims-way-collection": [
+    {
+      "id": "the-pilgrims-way-collection__griseldas-cottage",
+      "label": "Griselda's Cottage",
+      "x": 0.684,
+      "y": 0.778,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__marquis-walters-manor",
+      "label": "Marquis Walter's Manor",
+      "x": 0.66,
+      "y": 0.465,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__robbers-retreat",
+      "label": "Robbers Retreat",
+      "x": 0.838,
+      "y": 0.736,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__st-josephs-cottage",
+      "label": "St Joseph's Cottage",
+      "x": 0.558,
+      "y": 0.645,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__the-alchemists-cottage",
+      "label": "The Alchemist's Cottage",
+      "x": 0.149,
+      "y": 0.808,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__the-brickies",
+      "label": "The Brickies",
+      "x": 0.264,
+      "y": 0.896,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__the-dingle",
+      "label": "The Dingle",
+      "x": 0.425,
+      "y": 0.384,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__the-falconry",
+      "label": "The Falconry",
+      "x": 0.281,
+      "y": 0.684,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pilgrims-way-collection__the-serfs-cottage",
+      "label": "The Serf's Cottage",
+      "x": 0.453,
+      "y": 0.578,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-porridge-pot-alley-collection": [
+    {
+      "id": "the-porridge-pot-alley-collection__cobs-bakery",
+      "label": "Cob's Bakery",
+      "x": 0.335,
+      "y": 0.668,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-porridge-pot-alley-collection__cobs-bakery-premier-version",
+      "label": "Cob's Bakery (Premier Version)",
+      "x": 0.483,
+      "y": 0.584,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-porridge-pot-alley-collection__porridge-pot-arch",
+      "label": "Porridge Pot Arch",
+      "x": 0.312,
+      "y": 0.892,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-porridge-pot-alley-collection__sweet-dreams",
+      "label": "Sweet Dreams",
+      "x": 0.567,
+      "y": 0.83,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-porridge-pot-alley-collection__sweet-dreams-premier-version",
+      "label": "Sweet Dreams (Premier Version)",
+      "x": 0.562,
+      "y": 0.304,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-porridge-pot-alley-collection__the-tartan-teahouse",
+      "label": "The Tartan Teahouse",
+      "x": 0.708,
+      "y": 0.659,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-porridge-pot-alley-collection__the-tartan-teahouse-premier-version",
+      "label": "The Tartan Teahouse (Premier Version)",
+      "x": 0.833,
+      "y": 0.415,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-pubs-and-taverns-of-england-collection": [
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__cheers-uk-version",
+      "label": "Cheers! (UK Version)",
+      "x": 0.562,
+      "y": 0.436,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__cheers-us-version",
+      "label": "Cheers! (US Version)",
+      "x": 0.52,
+      "y": 0.728,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__hop-bag-and-brewhouse",
+      "label": "Hop Bag and Brewhouse",
+      "x": 0.335,
+      "y": 0.84,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__the-bird-cage",
+      "label": "The Bird Cage",
+      "x": 0.34,
+      "y": 0.278,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__the-good-lntent",
+      "label": "The Good lntent",
+      "x": 0.793,
+      "y": 0.244,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__the-hop-pickers",
+      "label": "The Hop Picker's",
+      "x": 0.715,
+      "y": 0.533,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__the-potted-shrimp",
+      "label": "The Potted Shrimp",
+      "x": 0.865,
+      "y": 0.768,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__the-rapunzel",
+      "label": "The Rapunzel",
+      "x": 0.875,
+      "y": 0.394,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-pubs-and-taverns-of-england-collection__the-tickled-trout",
+      "label": "The Tickled Trout",
+      "x": 0.453,
+      "y": 0.52,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-scottish-collection": [
+    {
+      "id": "the-scottish-collection__gatekeepers",
+      "label": "Gatekeepers",
+      "x": 0.822,
+      "y": 0.764,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-scottish-collection__macbeths-castle",
+      "label": "Macbeth's Castle",
+      "x": 0.233,
+      "y": 0.432,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-scottish-collection__scottish-crofters",
+      "label": "Scottish Crofters",
+      "x": 0.181,
+      "y": 0.75,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-scottish-collection__the-gillies-cottage",
+      "label": "The Gillie's Cottage",
+      "x": 0.506,
+      "y": 0.838,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-scottish-collection__the-house-on-the-loch",
+      "label": "The House on the Loch",
+      "x": 0.542,
+      "y": 0.538,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-seaside-boardwalk-collection": [
+    {
+      "id": "the-seaside-boardwalk-collection__barnacle-theatre",
+      "label": "Barnacle Theatre",
+      "x": 0.395,
+      "y": 0.671,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-seaside-boardwalk-collection__dock-accessory",
+      "label": "Dock Accessory",
+      "x": 0.395,
+      "y": 0.782,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-seaside-boardwalk-collection__fishermans-shanty",
+      "label": "Fisherman's Shanty",
+      "x": 0.275,
+      "y": 0.813,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-seaside-boardwalk-collection__harbourmasters-watch-house",
+      "label": "Harbourmaster's Watch House",
+      "x": 0.534,
+      "y": 0.793,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-seaside-boardwalk-collection__jolly-roger-tavern",
+      "label": "Jolly Roger Tavern",
+      "x": 0.183,
+      "y": 0.63,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-seaside-boardwalk-collection__lodgings-and-sea-bathing",
+      "label": "Lodgings and Sea Bathing",
+      "x": 0.868,
+      "y": 0.742,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-seaside-boardwalk-collection__trinity-lighthouse",
+      "label": "Trinity Lighthouse",
+      "x": 0.642,
+      "y": 0.249,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-seaside-boardwalk-collection__waterfront-market",
+      "label": "Waterfront Market",
+      "x": 0.785,
+      "y": 0.556,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-sherwood-forest-collection": [
+    {
+      "id": "the-sherwood-forest-collection__alan-a-dale",
+      "label": "Alan-A-Dale",
+      "x": 0.836,
+      "y": 0.29,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__friar-tucks-sanctum",
+      "label": "Friar Tuck's Sanctum",
+      "x": 0.625,
+      "y": 0.291,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__king-richards-bower",
+      "label": "King Richard's Bower",
+      "x": 0.16,
+      "y": 0.621,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__little-johns-riverloft",
+      "label": "Little John's Riverloft",
+      "x": 0.858,
+      "y": 0.51,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__loxley-castle",
+      "label": "Loxley Castle",
+      "x": 0.326,
+      "y": 0.29,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__maid-marians-retreat",
+      "label": "Maid Marian's Retreat",
+      "x": 0.654,
+      "y": 0.81,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__muchs-mill",
+      "label": "Much's Mill",
+      "x": 0.875,
+      "y": 0.84,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__sherwood-forest-diorama",
+      "label": "Sherwood Forest Diorama",
+      "x": 0.483,
+      "y": 0.583,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-sherwood-forest-collection__will-scarletts-den",
+      "label": "Will Scarlett's Den",
+      "x": 0.187,
+      "y": 0.88,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-shires": [
+    {
+      "id": "the-shires__berkshire-milking-byre",
+      "label": "Berkshire Milking Byre",
+      "x": 0.449,
+      "y": 0.391,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__buckinghamshire-bull-pen",
+      "label": "Buckinghamshire Bull Pen",
+      "x": 0.581,
+      "y": 0.504,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__cheshire-kennels",
+      "label": "Cheshire Kennels",
+      "x": 0.32,
+      "y": 0.285,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__derbyshire-dovecote",
+      "label": "Derbyshire Dovecote",
+      "x": 0.735,
+      "y": 0.398,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__gloucestershire-greenhouse",
+      "label": "Gloucestershire Greenhouse",
+      "x": 0.491,
+      "y": 0.725,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__hampshire-hutches",
+      "label": "Hampshire Hutches",
+      "x": 0.249,
+      "y": 0.876,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__lancashire-donkey-shed",
+      "label": "Lancashire Donkey Shed",
+      "x": 0.581,
+      "y": 0.916,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__oxfordshire-goat-yard",
+      "label": "Oxfordshire Goat Yard",
+      "x": 0.875,
+      "y": 0.556,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__shropshire-pig-shelter",
+      "label": "Shropshire Pig Shelter",
+      "x": 0.275,
+      "y": 0.713,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__staffordshire-stable",
+      "label": "Staffordshire Stable",
+      "x": 0.875,
+      "y": 0.818,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__wiltshire-waterwheel",
+      "label": "Wiltshire Waterwheel",
+      "x": 0.275,
+      "y": 0.533,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-shires__yorkshire-sheep-fold",
+      "label": "Yorkshire Sheep Fold",
+      "x": 0.822,
+      "y": 0.214,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-southdowns-collection": [
+    {
+      "id": "the-southdowns-collection__elfin-cottage",
+      "label": "Elfin Cottage",
+      "x": 0.654,
+      "y": 0.44,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-southdowns-collection__sunday-school",
+      "label": "Sunday School",
+      "x": 0.759,
+      "y": 0.768,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-southdowns-collection__the-derby-arms",
+      "label": "The Derby Arms",
+      "x": 0.354,
+      "y": 0.556,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-southdowns-collection__the-parish-school-house",
+      "label": "The Parish School House",
+      "x": 0.365,
+      "y": 0.805,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-tiny-series": [
+    {
+      "id": "the-tiny-series__anne-hathaways-cottage",
+      "label": "Anne Hathaway's Cottage",
+      "x": 0.242,
+      "y": 0.57,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-tiny-series__cotswold-farmhouse",
+      "label": "Cotswold Farmhouse",
+      "x": 0.759,
+      "y": 0.764,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-tiny-series__crown-inn-chiddingfold",
+      "label": "Crown Inn, Chiddingfold",
+      "x": 0.562,
+      "y": 0.578,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-tiny-series__provencal-a",
+      "label": "Provencal A",
+      "x": 0.335,
+      "y": 0.761,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-tiny-series__provencal-b",
+      "label": "Provencal B",
+      "x": 0.52,
+      "y": 0.862,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-tiny-series__st-nicholas-church-compton",
+      "label": "St Nicholas' Church, Compton",
+      "x": 0.8,
+      "y": 0.511,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-tiny-series__sulgrave-manor",
+      "label": "Sulgrave Manor",
+      "x": 0.684,
+      "y": 0.335,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-tiny-series__william-shakespeares-birthplace",
+      "label": "William Shakespeare's Birthplace",
+      "x": 0.434,
+      "y": 0.354,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-traditional-crafts-collection": [
+    {
+      "id": "the-traditional-crafts-collection__mr-clinkers-cottage",
+      "label": "Mr Clinker's Cottage",
+      "x": 0.264,
+      "y": 0.506,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-traditional-crafts-collection__mr-cockers-cottage",
+      "label": "Mr Cocker's Cottage",
+      "x": 0.772,
+      "y": 0.818,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-traditional-crafts-collection__mr-delvers-cottage",
+      "label": "Mr Delver's Cottage",
+      "x": 0.833,
+      "y": 0.354,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-traditional-crafts-collection__mr-fletchers-cottage",
+      "label": "Mr Fletcher's Cottage",
+      "x": 0.453,
+      "y": 0.315,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-traditional-crafts-collection__mr-kelmans-cottage",
+      "label": "Mr Kelman's Cottage",
+      "x": 0.858,
+      "y": 0.589,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-traditional-crafts-collection__mr-turners-cottage",
+      "label": "Mr Turner's Cottage",
+      "x": 0.453,
+      "y": 0.868,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
   ]
 }
