@@ -6,12 +6,14 @@ import { t } from "./i18n.js";
 import { icon } from "./icons.js";
 
 export class SettingsModal {
-  constructor({ modalRoot, onLanguageChange, onEnvironmentChange, onRefreshWeather, onBackupImported, onNotify }) {
+  constructor({ modalRoot, onLanguageChange, onEnvironmentChange, onRefreshWeather, onBackupImported, onModeChange, onAdventureReset, onNotify }) {
     this.modalRoot = modalRoot;
     this.onLanguageChange = onLanguageChange;
     this.onEnvironmentChange = onEnvironmentChange;
     this.onRefreshWeather = onRefreshWeather;
     this.onBackupImported = onBackupImported;
+    this.onModeChange = onModeChange;
+    this.onAdventureReset = onAdventureReset;
     this.onNotify = onNotify;
     this.backdropEl = null;
   }
@@ -55,6 +57,16 @@ export class SettingsModal {
               <button type="button" class="parchment-btn ${s.lang === "es" ? "is-primary" : ""}" id="set-lang-es">Español</button>
             </div>
             <div class="settings-hint">${t("settings.langHint")}</div>
+          </div>
+
+          <!-- Game Mode -->
+          <div class="settings-group">
+            <h3>${t("settings.gameModeSection")}</h3>
+            <div class="inline-btn-row" style="margin-top:0; flex-wrap:wrap;">
+              <button type="button" class="parchment-btn ${s.gameMode === "adventure" ? "is-primary" : ""}" id="set-gmode-adventure">${icon("key", "is-sm")} ${t("mode.adventureTitle")}</button>
+              <button type="button" class="parchment-btn ${s.gameMode === "free" ? "is-primary" : ""}" id="set-gmode-free">${icon("treasure-map", "is-sm")} ${t("mode.freeTitle")}</button>
+            </div>
+            <div class="settings-hint">${t("settings.gameModeHint")}</div>
           </div>
 
           <!-- Sky, Time & Weather -->
@@ -133,6 +145,7 @@ export class SettingsModal {
                 ${icon("upload", "is-sm")} ${t("settings.importJson")}
                 <input id="set-import-file" type="file" accept="application/json" style="display:none;" />
               </label>
+              ${store.state.adventure.initialized ? `<button type="button" class="parchment-btn is-danger" id="set-reset-adv-btn">${t("settings.resetAdvBtn")}</button>` : ""}
               <button type="button" class="parchment-btn is-danger" id="set-reset-btn">${t("settings.resetProgress")}</button>
             </div>
           </div>
@@ -152,6 +165,19 @@ export class SettingsModal {
     });
     this.backdropEl.querySelector("#set-lang-es")?.addEventListener("click", () => {
       this.onLanguageChange?.("es");
+      this.render();
+    });
+
+    this.backdropEl.querySelector("#set-gmode-adventure")?.addEventListener("click", () => {
+      if (store.getGameMode() === "adventure") return;
+      audio.playParchment();
+      this.onModeChange?.("adventure");
+      this.render();
+    });
+    this.backdropEl.querySelector("#set-gmode-free")?.addEventListener("click", () => {
+      if (store.getGameMode() === "free") return;
+      audio.playParchment();
+      this.onModeChange?.("free");
       this.render();
     });
 
@@ -237,6 +263,15 @@ export class SettingsModal {
         }
       };
       reader.readAsText(file);
+    });
+
+    this.backdropEl.querySelector("#set-reset-adv-btn")?.addEventListener("click", () => {
+      if (window.confirm(t("settings.resetAdvConfirm"))) {
+        store.resetAdventure();
+        audio.playParchment();
+        this.onAdventureReset?.();
+        this.render();
+      }
     });
 
     this.backdropEl.querySelector("#set-reset-btn")?.addEventListener("click", () => {

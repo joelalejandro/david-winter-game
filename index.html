@@ -53,7 +53,10 @@
         </div>
         <div class="title-cta">
           <button type="button" id="begin-btn" class="begin-btn">
-            <span class="begin-btn-inner">BEGIN</span>
+            <span class="begin-btn-inner">
+              <span id="begin-btn-label" data-i18n="title.begin">BEGIN</span>
+              <span id="begin-btn-mode" class="begin-btn-mode hidden"></span>
+            </span>
           </button>
           <div class="title-progress-hint" id="title-progress-hint"></div>
         </div>
@@ -85,6 +88,14 @@
         </div>
 
         <div class="hud-right">
+          <button type="button" id="hud-adventure-btn" class="hud-adventure-pill hidden" data-action="open-atlas" data-i18n-title="atlas.title" title="Cartographer's Atlas">
+            <span class="adv-pill-lv" id="hud-adv-level">Lv. 1</span>
+            <span class="adv-pill-xpbar"><span class="adv-pill-xpfill" id="hud-adv-xpfill"></span></span>
+            <span class="adv-pill-keys" id="hud-adv-keys">
+              <span class="gi-slot" data-icon="key"></span>
+              <span id="hud-adv-keys-num">0</span>
+            </span>
+          </button>
           <button type="button" id="hud-weather-chip" class="hud-chip" data-action="open-settings" title="Weather & Time">
             <span id="hud-weather-icon" class="gi-slot" data-icon="sun"></span>
             <span id="hud-weather-label">--°C</span>

@@ -358,6 +358,216 @@
   right: auto;
 }
 
+/* Adventure Mode: HUD Cartographer Medallion Pill */
+.hud-adventure-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(44, 30, 16, 0.88), rgba(26, 18, 10, 0.92));
+  border: 1.5px solid rgba(211, 166, 68, 0.72);
+  color: #f8ecd0;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hud-adventure-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-bright);
+  box-shadow: 0 6px 18px rgba(211, 166, 68, 0.34);
+}
+
+.hud-adventure-pill.has-keys {
+  animation: frontierPillPulse 2.4s ease-in-out infinite;
+}
+
+.adv-pill-lv {
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.adv-pill-xpbar {
+  width: 44px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 246, 220, 0.2);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.adv-pill-xpfill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #d3a644, #f7e3a4);
+  transition: width 0.35s ease;
+}
+
+.adv-pill-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(211, 166, 68, 0.18);
+  color: #f6e09e;
+  font-size: 0.74rem;
+}
+
+.hud-adventure-pill.has-keys .adv-pill-keys {
+  background: linear-gradient(180deg, #d7a63a, #9e6f18);
+  color: #20150a;
+}
+
+/* Adventure Mode: Frontier Pins & Quadrant Plaques */
+@keyframes frontierPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(245, 208, 98, 0.45), inset 0 0 6px rgba(255, 240, 190, 0.18);
+    border-color: rgba(246, 224, 158, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(245, 208, 98, 0.92), inset 0 0 12px rgba(255, 240, 190, 0.34);
+    border-color: #fff3c4;
+  }
+}
+
+@keyframes frontierPillPulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38), 0 0 0 0 rgba(246, 224, 158, 0.25); }
+  50% { box-shadow: 0 4px 16px rgba(211, 166, 68, 0.45), 0 0 14px rgba(246, 224, 158, 0.55); }
+}
+
+.map-hotspot.is-district.is-frontier .pin-hit-area {
+  width: calc(104px * var(--pin-scale, 1));
+  height: calc(38px * var(--pin-scale, 1));
+}
+
+.map-hotspot.is-frontier .pin-hit-area {
+  border: 2px dashed rgba(246, 224, 158, 0.85);
+  background: rgba(34, 24, 12, 0.12);
+  animation: frontierPulse 2.4s ease-in-out infinite;
+}
+
+.map-hotspot.is-frontier:not(.has-keys) .pin-hit-area {
+  animation: none;
+  border-color: rgba(235, 214, 162, 0.56);
+  background: rgba(34, 24, 12, 0.1);
+}
+
+.pin-badge.is-frontier-key {
+  background: rgba(54, 38, 20, 0.92);
+  color: #e8cfa0;
+  border-color: rgba(211, 166, 68, 0.72);
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  top: -11px;
+  right: -11px;
+}
+
+.pin-badge.is-frontier-key.has-keys {
+  background: linear-gradient(180deg, #f3d78a, #b5842a);
+  color: #241910;
+  border-color: #fff6d6;
+}
+
+.map-hotspot.is-quadrant-frontier {
+  z-index: 22;
+}
+
+.quadrant-frontier-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(46, 32, 16, 0.88), rgba(28, 19, 10, 0.92));
+  border: 2px solid rgba(246, 224, 158, 0.85);
+  color: #f8ecd0;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48), 0 0 18px rgba(245, 208, 98, 0.35);
+  backdrop-filter: blur(4px);
+  animation: frontierPulse 2.6s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+.map-hotspot.is-quadrant-frontier:not(.has-keys) .quadrant-frontier-plaque {
+  animation: none;
+  border-color: rgba(220, 198, 148, 0.62);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+
+.qf-key {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(211, 166, 68, 0.24);
+  color: #f6e09e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-hotspot.is-quadrant-frontier.has-keys .qf-key {
+  background: linear-gradient(180deg, #f3d78a, #b5842a);
+  color: #241910;
+}
+
+.qf-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.qf-text strong {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: #f8ecd0;
+}
+
+.qf-text small {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  color: rgba(246, 224, 158, 0.85);
+}
+
+/* Locked rows in District Drawer */
+.drawer-item.is-locked {
+  opacity: 0.68;
+  cursor: not-allowed;
+  background: rgba(222, 212, 190, 0.45);
+  border-style: dashed;
+}
+
+.drawer-item.is-locked:hover {
+  transform: none;
+  border-color: rgba(140, 109, 62, 0.34);
+}
+
+.drawer-fog-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background: rgba(108, 102, 92, 0.38);
+  color: #5c5347;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 /* Hover Preview Card */
 .map-hover-card {
   position: fixed;

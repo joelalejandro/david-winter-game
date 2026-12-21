@@ -318,6 +318,66 @@ class AudioEngine {
     osc.start(t);
     osc.stop(t + 0.06);
   }
+
+  playFogReveal() {
+    this.ensureContext();
+    if (!this.initialized || this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    // Gentle parting-mist breeze swell (~1.3s)
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = "bandpass";
+    flt.frequency.setValueAtTime(280, t);
+    flt.frequency.exponentialRampToValueAtTime(980, t + 0.72);
+    flt.frequency.exponentialRampToValueAtTime(340, t + 1.35);
+    flt.Q.value = 1.4;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.001, t);
+    ng.gain.linearRampToValueAtTime(0.14, t + 0.25);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 1.35);
+    src.connect(flt).connect(ng).connect(this.masterGain);
+    src.start(t);
+    src.stop(t + 1.4);
+
+    // Warm ascending harp triad (D4 -> A4 -> D5 -> F#5)
+    const notes = [293.66, 440.0, 587.33, 739.99];
+    notes.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = i % 2 === 0 ? "sine" : "triangle";
+      const st = t + 0.08 + i * 0.14;
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.001, st);
+      g.gain.linearRampToValueAtTime(0.085, st + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 1.1);
+      osc.connect(g).connect(this.masterGain);
+      osc.start(st);
+      osc.stop(st + 1.15);
+    });
+  }
+
+  playLevelUp() {
+    this.ensureContext();
+    if (!this.initialized || this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 -> E5 -> G5 -> C6
+    notes.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = i === 3 ? "triangle" : "sine";
+      const st = t + i * 0.085;
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.001, st);
+      g.gain.linearRampToValueAtTime(0.11, st + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.72);
+      osc.connect(g).connect(this.masterGain);
+      osc.start(st);
+      osc.stop(st + 0.78);
+    });
+  }
 }
 
 export const audio = new AudioEngine();

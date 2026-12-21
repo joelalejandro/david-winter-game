@@ -1,6 +1,6 @@
 /* Collector Ranks & Achievements Modal */
 
-import { ACHIEVEMENTS, store } from "./store.js";
+import { store } from "./store.js";
 import { audio } from "./audio.js";
 import { getLang, t } from "./i18n.js";
 import { icon } from "./icons.js";
@@ -39,7 +39,10 @@ export class AchievementsModal {
     const total = this.db.meta.pieceCount;
     const distDone = store.getCompletedDistrictsCount();
     const clues = store.getTotalCluesCount();
-    const unlocked = new Set(store.state.unlockedBadges);
+    const visibleList = store.getVisibleAchievements();
+    const visibleIds = new Set(visibleList.map((a) => a.id));
+    const unlocked = new Set(store.activeProfile().unlockedBadges.filter((id) => visibleIds.has(id)));
+    const advSum = store.isAdventure() ? store.getAdventureSummary(lang) : null;
 
     this.backdropEl.innerHTML = `
       <div class="sheet-modal parchment-surface" role="dialog" aria-modal="true" aria-label="${t("ach.title")}">
@@ -60,16 +63,21 @@ export class AchievementsModal {
               <div style="font-size:0.85rem; margin-top:6px; opacity:0.9;">
                 ${rank.nextLabel ? t("ach.nextRank", { remaining: rank.remaining, next: rank.nextLabel }) : t("ach.maxRank")}
               </div>
+              ${
+                advSum
+                  ? `<div class="ach-adv-pill">${icon("compass", "is-sm")} ${t("ach.advLevelLine", { level: advSum.level, title: advSum.title, cleared: advSum.clearedCount, total: advSum.totalRegions })}</div>`
+                  : ""
+              }
             </div>
-            <div class="wax-seal" style="width:54px; height:54px; font-size:1.1rem;">${unlocked.size}/${ACHIEVEMENTS.length}</div>
+            <div class="wax-seal" style="width:54px; height:54px; font-size:1.1rem;">${unlocked.size}/${visibleList.length}</div>
           </div>
 
           <div class="achievements-grid">
-            ${ACHIEVEMENTS.map((a) => {
+            ${visibleList.map((a) => {
               const isOn = unlocked.has(a.id);
               const [title, desc] = a[lang] || a.en;
               return `
-                <div class="badge-card ${isOn ? "is-unlocked" : ""}">
+                <div class="badge-card ${isOn ? "is-unlocked" : ""} ${a.adventureOnly ? "is-adventure-badge" : ""}">
                   <div class="badge-ico">${icon(a.icon, "is-lg")}</div>
                   <div>
                     <div class="badge-title">${title}</div>

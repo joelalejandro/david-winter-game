@@ -75,6 +75,13 @@ const FRAGMENT_SHADER = `
   uniform float uRainWetness;
   uniform float uStormFactor;
 
+  uniform sampler2D uFogMask;
+  uniform float uFogOfWar;
+  uniform float uRevealActive;
+  uniform vec2 uRevealOrigin;
+  uniform float uRevealProgress;
+  uniform float uRevealRadius;
+
   varying vec2 vUv;
   varying vec2 vWorldPosXY;
   varying float vHeight;
@@ -295,6 +302,50 @@ const FRAGMENT_SHADER = `
       col += vec3(0.72, 0.82, 1.0) * flash * 0.28;
     }
 
+    // Adventure Mode: volumetric drifting Fog-of-War + radial reveal wave
+    if (dOut <= 0.0 && uFogOfWar > 0.01) {
+      vec2 fUv = clamp(vUv, 0.001, 0.999);
+      float mask = texture2D(uFogMask, fUv).r;
+      float rimGlow = 0.0;
+
+      if (uRevealActive > 0.5) {
+        float aspect = uMapSize.x / max(0.001, uMapSize.y);
+        vec2 dv = fUv - uRevealOrigin;
+        dv.x *= aspect;
+        float dist = length(dv);
+        float noiseRim = (fbm(fUv * 11.0 + vec2(uTime * 0.35, -uTime * 0.22)) - 0.5) * 0.048;
+        float curR = uRevealProgress * uRevealRadius + noiseRim;
+        float clearWave = 1.0 - smoothstep(curR - 0.065, curR + 0.018, dist);
+        mask *= (1.0 - clearWave);
+        float ringDist = abs(dist - curR);
+        float fadeOut = 1.0 - smoothstep(0.72, 1.0, uRevealProgress);
+        rimGlow = smoothstep(0.055, 0.0, ringDist) * fadeOut;
+      }
+
+      if (mask > 0.01) {
+        float swirl1 = fbm(fUv * vec2(5.5, 4.2) + vec2(uTime * 0.016, -uTime * 0.009));
+        float swirl2 = fbm(fUv * vec2(9.2, 7.0) + vec2(-uTime * 0.012, uTime * 0.014));
+        float swirl = swirl1 * 0.62 + swirl2 * 0.38;
+
+        // Slightly soften & desaturate underlying terrain silhouette beneath the mist
+        float fl = dot(col, vec3(0.299, 0.587, 0.114));
+        vec3 dimMap = mix(col, vec3(fl), 0.62 * mask);
+
+        vec3 dayMist = vec3(0.76, 0.72, 0.64) * (0.88 + 0.22 * swirl);
+        vec3 nightMist = vec3(0.13, 0.17, 0.25) * (0.86 + 0.28 * swirl);
+        vec3 mistCol = mix(dayMist, nightMist, uNightFactor);
+        mistCol = mix(mistCol, mistCol * vec3(1.16, 0.90, 0.66), uGoldenFactor * (1.0 - uNightFactor * 0.5) * 0.42);
+        mistCol = mix(mistCol, mistCol * vec3(0.78, 0.86, 1.12), uTwilightFactor * 0.35);
+
+        float fogAlpha = clamp(mask * mix(0.74, 0.90, swirl), 0.0, 0.91) * uFogOfWar;
+        col = mix(dimMap, mistCol, fogAlpha);
+      }
+
+      if (rimGlow > 0.01) {
+        col += vec3(0.95, 0.80, 0.44) * rimGlow * 0.46;
+      }
+    }
+
     // Atmospheric vignette matching time of day
     vec2 edge = abs(clamp(vUv, 0.0, 1.0) - 0.5) * 2.0;
     float vig = smoothstep(0.84, 1.42, length(edge * vec2(0.86, 1.0)));
@@ -380,6 +431,24 @@ export class MapEngine {
     this.targetBgColor = new THREE.Color(this.targetShaderProfile.sceneBgHex);
 
     this.smokePoints = [];
+
+    // Reusable 256x256 Fog-of-War mask (white = fogged, black = clear)
+    this.fogSize = 256;
+    this.fogCanvas = document.createElement("canvas");
+    this.fogCanvas.width = this.fogSize;
+    this.fogCanvas.height = this.fogSize;
+    this.fogCtx = this.fogCanvas.getContext("2d");
+    this.fogCtx.fillStyle = "#000";
+    this.fogCtx.fillRect(0, 0, this.fogSize, this.fogSize);
+    this.fogTexture = new THREE.CanvasTexture(this.fogCanvas);
+    this.fogTexture.minFilter = THREE.LinearFilter;
+    this.fogTexture.magFilter = THREE.LinearFilter;
+    this.fogTexture.wrapS = THREE.ClampToEdgeWrapping;
+    this.fogTexture.wrapT = THREE.ClampToEdgeWrapping;
+    this.fogTexture.needsUpdate = true;
+    this.fogActive = false;
+    this.fogRevealAnim = null;
+
     this.init();
   }
 
@@ -607,6 +676,13 @@ export class MapEngine {
         uStarReflect: { value: p.starReflectStrength },
         uRainWetness: { value: p.rainWetness },
         uStormFactor: { value: p.stormFactor },
+
+        uFogMask: { value: this.fogTexture },
+        uFogOfWar: { value: this.fogActive ? 1.0 : 0.0 },
+        uRevealActive: { value: 0.0 },
+        uRevealOrigin: { value: new THREE.Vector2(0.5, 0.5) },
+        uRevealProgress: { value: 0.0 },
+        uRevealRadius: { value: 0.25 },
       },
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
@@ -618,6 +694,7 @@ export class MapEngine {
     this.rebuildParticles(smokeAnchors);
     this.rebuildBirds();
 
+    this.fogRevealAnim = null;
     this.targetX = 0;
     this.targetY = 0;
     this.targetZoom = this.computeFitZoom();
@@ -625,6 +702,89 @@ export class MapEngine {
     this.curY = this.targetY;
     this.curZoom = this.targetZoom;
     this.clampTarget();
+  }
+
+  setFogOfWar(config) {
+    const S = this.fogSize;
+    const ctx = this.fogCtx;
+    if (!config || !config.active) {
+      this.fogActive = false;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, S, S);
+      this.fogTexture.needsUpdate = true;
+      if (this.material?.uniforms?.uFogOfWar) {
+        this.material.uniforms.uFogOfWar.value = 0.0;
+      }
+      return;
+    }
+
+    const aspect = (this.mapWidthWorld || 16) / Math.max(0.01, this.mapHeightWorld || 9);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, S, S);
+
+    if (config.mode === "kingdom") {
+      // Soft radial clearings matching Kingdom aspect ratio so circles stay circular on screen
+      const circles = config.clearCircles || [];
+      for (const c of circles) {
+        const cx = c.x * S;
+        const cy = c.y * S;
+        const ry = (c.r || 0.09) * S;
+        const rx = ry / Math.max(0.6, aspect * 0.72);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(rx, ry);
+        const grad = ctx.createRadialGradient(0, 0, 0.36, 0, 0, 1.0);
+        grad.addColorStop(0, "rgba(0,0,0,1)");
+        grad.addColorStop(0.58, "rgba(0,0,0,0.88)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 1.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (config.mode === "main-quadrants") {
+      // Organic misty feather around unlocked quadrants (TL/TR/BL/BR)
+      const unlocked = config.unlockedQuadrants || [];
+      const pad = 6;
+      const half = S * 0.5;
+      ctx.save();
+      ctx.filter = "blur(12px)";
+      ctx.fillStyle = "#000";
+      for (const q of unlocked) {
+        const x0 = q.endsWith("L") ? -pad : half + 2;
+        const y0 = q.startsWith("T") ? -pad : half + 2;
+        const w = q.endsWith("L") ? half + pad - 2 : half + pad;
+        const h = q.startsWith("T") ? half + pad - 2 : half + pad;
+        ctx.fillRect(x0, y0, w, h);
+      }
+      ctx.restore();
+    }
+
+    this.fogTexture.needsUpdate = true;
+    this.fogActive = true;
+    if (this.material?.uniforms?.uFogOfWar) {
+      this.material.uniforms.uFogOfWar.value = 1.0;
+    }
+  }
+
+  triggerFogReveal(nx, ny, radius = 0.34, onComplete = null) {
+    if (!this.material?.uniforms) {
+      onComplete?.();
+      return;
+    }
+    const u = this.material.uniforms;
+    u.uRevealOrigin.value.set(nx, 1.0 - ny);
+    u.uRevealRadius.value = radius;
+    u.uRevealProgress.value = 0.0;
+    u.uRevealActive.value = 1.0;
+    this.fogRevealAnim = {
+      elapsed: 0,
+      duration: 1.5,
+      onComplete,
+    };
   }
 
   updateSmokeAnchors(anchors) {
@@ -1043,6 +1203,20 @@ export class MapEngine {
       u.uStarReflect.value = lerpNum(u.uStarReflect.value, p.starReflectStrength, sk);
       u.uRainWetness.value = lerpNum(u.uRainWetness.value, p.rainWetness, sk);
       u.uStormFactor.value = lerpNum(u.uStormFactor.value, p.stormFactor, sk);
+
+      if (this.fogRevealAnim) {
+        this.fogRevealAnim.elapsed += dt;
+        const rawT = Math.min(1, this.fogRevealAnim.elapsed / this.fogRevealAnim.duration);
+        const eased = 1 - Math.pow(1 - rawT, 3);
+        u.uRevealProgress.value = eased;
+        if (rawT >= 1) {
+          const done = this.fogRevealAnim.onComplete;
+          this.fogRevealAnim = null;
+          u.uRevealActive.value = 0.0;
+          u.uRevealProgress.value = 0.0;
+          if (done) done();
+        }
+      }
     }
 
     if (this.scene && this.scene.background instanceof THREE.Color) {

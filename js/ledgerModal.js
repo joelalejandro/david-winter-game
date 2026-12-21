@@ -44,19 +44,26 @@ export class LedgerModal {
 
   getFiltered() {
     const q = this.filters.q.trim().toLowerCase();
+    const adv = store.isAdventure();
     return this.db.pieces.filter((p) => {
+      const unlocked = !adv || store.isPieceUnlocked(p);
       if (this.filters.col && p.collectionId !== this.filters.col) return false;
-      if (this.filters.state === "collected" && !store.isCollected(p.id)) return false;
-      if (this.filters.state === "uncollected" && store.isCollected(p.id)) return false;
-      if (this.filters.state === "clues" && store.getClues(p.id).length === 0) return false;
-      if (this.filters.state === "rumors" && store.getRumors(p.id).length === 0) return false;
-      if (this.filters.trait === "ltd" && !p.isLimitedEdition) return false;
-      if (this.filters.trait === "restyled" && !p.isRestyled) return false;
-      if (this.filters.trait === "mouse" && p.mouseOwl !== "Mouse") return false;
-      if (this.filters.trait === "owl" && p.mouseOwl !== "Owl") return false;
+      if (this.filters.state === "collected" && (!unlocked || !store.isCollected(p.id))) return false;
+      if (this.filters.state === "uncollected" && unlocked && store.isCollected(p.id)) return false;
+      if (this.filters.state === "clues" && (!unlocked || store.getClues(p.id).length === 0)) return false;
+      if (this.filters.state === "rumors" && (!unlocked || store.getRumors(p.id).length === 0)) return false;
+      if (this.filters.trait === "ltd" && (!unlocked || !p.isLimitedEdition)) return false;
+      if (this.filters.trait === "restyled" && (!unlocked || !p.isRestyled)) return false;
+      if (this.filters.trait === "mouse" && (!unlocked || p.mouseOwl !== "Mouse")) return false;
+      if (this.filters.trait === "owl" && (!unlocked || p.mouseOwl !== "Owl")) return false;
       if (q) {
-        const hay = `${p.name} ${p.collectionName} ${p.yearIntroducedRaw} ${p.manufacturer} ${p.comments || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        if (!unlocked) {
+          // Never leak hidden piece names/years/comments when searching under fog
+          if (!p.collectionName.toLowerCase().includes(q)) return false;
+        } else {
+          const hay = `${p.name} ${p.collectionName} ${p.yearIntroducedRaw} ${p.manufacturer} ${p.comments || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
       }
       return true;
     });
@@ -140,10 +147,22 @@ export class LedgerModal {
     if (rows.length === 0) {
       return `<p style="grid-column:1/-1; text-align:center; font-style:italic; color:var(--ink-muted); padding:24px;">${t("ledger.empty")}</p>`;
     }
+    const adv = store.isAdventure();
     return rows
       .map((p) => {
+        if (adv && !store.isPieceUnlocked(p)) {
+          return `
+            <div class="ledger-row is-locked" aria-disabled="true">
+              <div class="ledger-thumb is-fog-thumb">${icon("fog")}</div>
+              <div style="flex:1; min-width:0;">
+                <div class="drawer-item-name">???</div>
+                <div class="drawer-item-meta">${escapeHtml(p.collectionName)} · ${t("adv.shrouded")}</div>
+              </div>
+            </div>`;
+        }
         const col = store.isCollected(p.id);
         const clues = store.getClues(p.id).length;
+        const isMem = store.isMemoryFromFree(p.id);
         const thumb = p.photo
           ? `<img class="ledger-thumb" src="./${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" loading="lazy" />`
           : `<div class="ledger-thumb" style="display:flex;align-items:center;justify-content:center;color:#f6eed9;">${icon("house")}</div>`;
@@ -156,6 +175,7 @@ export class LedgerModal {
               <div style="font-size:0.72rem; margin-top:2px;">
                 ${col ? `<span style="color:var(--seal-base); font-weight:700;">${icon("check-mark", "is-sm")} ${t("map.collectedTag")}</span>` : ""}
                 ${clues ? `<span style="color:var(--status-clue); font-weight:700; margin-left:6px;">${icon("compass", "is-sm")} ${clues}</span>` : ""}
+                ${isMem ? `<span style="color:var(--gold-shadow); font-weight:700; margin-left:${col || clues ? "6px" : "0"};">${icon("tied-scroll", "is-sm")} ${t("adv.memoryBadge")}</span>` : ""}
               </div>
             </div>
           </button>`;
@@ -167,7 +187,7 @@ export class LedgerModal {
     container?.querySelectorAll("[data-jump-piece]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const piece = this.db.pieces.find((p) => p.id === btn.dataset.jumpPiece);
-        if (piece) {
+        if (piece && store.isPieceUnlocked(piece)) {
           audio.playClick();
           this.close();
           this.onJumpToPiece?.(piece);

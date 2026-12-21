@@ -114,6 +114,11 @@ export class PieceSheet {
     const collectPanelHtml = this.subPanel === "collect" ? this.renderCollectPanel(p, rec, isCollected) : "";
     const cluesPanelHtml = this.subPanel === "clues" ? this.renderCluesPanel(p, clues) : "";
 
+    const isMem = store.isMemoryFromFree(p.id);
+    const memoryRibbonHtml = isMem
+      ? `<div class="memory-ribbon">${icon("tied-scroll", "is-sm")} <span>${t("adv.memoryNote")}</span></div>`
+      : "";
+
     this.backdropEl.innerHTML = `
       <article class="piece-sheet parchment-surface" role="dialog" aria-modal="true" aria-label="${escapeHtml(p.name)}">
         <button type="button" class="close-x piece-sheet-close" id="ps-close-btn" aria-label="Close">✕</button>
@@ -124,6 +129,7 @@ export class PieceSheet {
             <h2 class="piece-sheet-title">${escapeHtml(p.name)}</h2>
             ${tags}
           </div>
+          ${memoryRibbonHtml}
         </header>
 
         <div class="piece-sheet-grid">
