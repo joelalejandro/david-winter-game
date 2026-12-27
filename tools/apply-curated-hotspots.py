@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Writes verified, dead-center hotspot coordinates for the Kingdom Map (42/42)
-and all 37 completed District Maps (573/573 = 100% coverage) to data/hotspots.json.
+and all 42 completed District Maps (607/607 = 100% coverage) to data/hotspots.json.
 Also generates verification overlay images in scratch/verified_maps/.
 Run with: /usr/bin/python3 tools/apply-curated-hotspots.py
 """
@@ -726,6 +726,50 @@ DISTRICT_COORDS = {
         "mr kelmans cottage": (0.858, 0.589),
         "mr cockers cottage": (0.772, 0.818),
         "mr turners cottage": (0.453, 0.868),
+    },
+    "the-victorian-rhyme-collection": {
+        "tailor": (0.615, 0.384),
+        "soldier": (0.364, 0.494),
+        "tinker": (0.793, 0.703),
+        "sailor": (0.348, 0.794),
+    },
+    "the-welsh-collection": {
+        "pen y graig": (0.602, 0.232),
+        "llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch": (0.222, 0.612),
+        "y ddraig goch": (0.774, 0.623),
+        "tyddyn siriol": (0.514, 0.810),
+    },
+    "the-west-country-collection": {
+        "cornish engine house": (0.342, 0.335),
+        "devon creamery": (0.608, 0.410),
+        "tamar cottage": (0.911, 0.474),
+        "cornish harbour": (0.392, 0.584),
+        "orchard cottage": (0.662, 0.614),
+        "smugglers creek": (0.514, 0.808),
+        "devoncombe": (0.818, 0.816),
+    },
+    "the-winter-chronicles-collection": {
+        "the chronicles signature": (0.648, 0.354),
+        "the dark tower": (0.348, 0.376),
+        "the font of all knowledge": (0.834, 0.466),
+        "island of devotion": (0.552, 0.620),
+        "rose carving red and gold": (0.163, 0.746),
+        "rose carving": (0.658, 0.763),
+        "winter rose": (0.822, 0.808),
+        "the mouse house": (0.394, 0.900),
+    },
+    "the-winterville-collection": {
+        "the toymaker premier version": (0.660, 0.334),
+        "the toymaker": (0.556, 0.407),
+        "st stephens": (0.753, 0.470),
+        "the christmastime clockhouse": (0.402, 0.480),
+        "the christmastime clockhouse premier version": (0.273, 0.500),
+        "st stephens premier version": (0.916, 0.538),
+        "winterville square": (0.546, 0.580),
+        "at home with comfort and joy": (0.364, 0.672),
+        "ye merry gentlemens lodgings": (0.768, 0.718),
+        "ye merry gentlemens lodgings premier version": (0.908, 0.810),
+        "at home with comfort and joy premier version": (0.533, 0.816),
     },
 }
 

@@ -5609,5 +5609,321 @@
       "h": 0.036,
       "source": "curated"
     }
+  ],
+  "the-victorian-rhyme-collection": [
+    {
+      "id": "the-victorian-rhyme-collection__sailor",
+      "label": "Sailor",
+      "x": 0.348,
+      "y": 0.794,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-victorian-rhyme-collection__soldier",
+      "label": "Soldier",
+      "x": 0.364,
+      "y": 0.494,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-victorian-rhyme-collection__tailor",
+      "label": "Tailor",
+      "x": 0.615,
+      "y": 0.384,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-victorian-rhyme-collection__tinker",
+      "label": "Tinker",
+      "x": 0.793,
+      "y": 0.703,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-welsh-collection": [
+    {
+      "id": "the-welsh-collection__llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch",
+      "label": "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch",
+      "x": 0.222,
+      "y": 0.612,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-welsh-collection__pen-y-graig",
+      "label": "Pen Y Graig",
+      "x": 0.602,
+      "y": 0.232,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-welsh-collection__tyddyn-siriol",
+      "label": "Tyddyn Siriol",
+      "x": 0.514,
+      "y": 0.81,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-welsh-collection__y-ddraig-goch",
+      "label": "Y Ddraig Goch",
+      "x": 0.774,
+      "y": 0.623,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-west-country-collection": [
+    {
+      "id": "the-west-country-collection__cornish-engine-house",
+      "label": "Cornish Engine House",
+      "x": 0.342,
+      "y": 0.335,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-west-country-collection__cornish-harbour",
+      "label": "Cornish Harbour",
+      "x": 0.392,
+      "y": 0.584,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-west-country-collection__devon-creamery",
+      "label": "Devon Creamery",
+      "x": 0.608,
+      "y": 0.41,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-west-country-collection__devoncombe",
+      "label": "Devoncombe",
+      "x": 0.818,
+      "y": 0.816,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-west-country-collection__orchard-cottage",
+      "label": "Orchard Cottage",
+      "x": 0.662,
+      "y": 0.614,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-west-country-collection__smugglers-creek",
+      "label": "Smugglers Creek",
+      "x": 0.514,
+      "y": 0.808,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-west-country-collection__tamar-cottage",
+      "label": "Tamar Cottage",
+      "x": 0.911,
+      "y": 0.474,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-winter-chronicles-collection": [
+    {
+      "id": "the-winter-chronicles-collection__island-of-devotion",
+      "label": "Island of Devotion",
+      "x": 0.552,
+      "y": 0.62,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winter-chronicles-collection__rose-carving",
+      "label": "Rose Carving",
+      "x": 0.658,
+      "y": 0.763,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winter-chronicles-collection__rose-carving-red-and-gold",
+      "label": "Rose Carving (Red & Gold)",
+      "x": 0.163,
+      "y": 0.746,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winter-chronicles-collection__the-chronicles-signature",
+      "label": "The Chronicles Signature",
+      "x": 0.648,
+      "y": 0.354,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winter-chronicles-collection__the-dark-tower",
+      "label": "The Dark Tower",
+      "x": 0.348,
+      "y": 0.376,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winter-chronicles-collection__the-font-of-all-knowledge",
+      "label": "The Font of All Knowledge",
+      "x": 0.834,
+      "y": 0.466,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winter-chronicles-collection__the-mouse-house",
+      "label": "The Mouse House",
+      "x": 0.394,
+      "y": 0.9,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winter-chronicles-collection__winter-rose",
+      "label": "Winter Rose",
+      "x": 0.822,
+      "y": 0.808,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
+  ],
+  "the-winterville-collection": [
+    {
+      "id": "the-winterville-collection__at-home-with-comfort-and-joy",
+      "label": "At Home with Comfort and Joy",
+      "x": 0.364,
+      "y": 0.672,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__at-home-with-comfort-and-joy-premier-version",
+      "label": "At Home with Comfort and Joy (Premier Version)",
+      "x": 0.533,
+      "y": 0.816,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__st-stephens",
+      "label": "St Stephen's",
+      "x": 0.753,
+      "y": 0.47,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__st-stephens-premier-version",
+      "label": "St Stephen's (Premier Version)",
+      "x": 0.916,
+      "y": 0.538,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__the-christmastime-clockhouse",
+      "label": "The Christmastime Clockhouse",
+      "x": 0.402,
+      "y": 0.48,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__the-christmastime-clockhouse-premier-version",
+      "label": "The Christmastime Clockhouse (Premier Version)",
+      "x": 0.273,
+      "y": 0.5,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__the-toymaker",
+      "label": "The Toymaker",
+      "x": 0.556,
+      "y": 0.407,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__the-toymaker-premier-version",
+      "label": "The Toymaker (Premier Version)",
+      "x": 0.66,
+      "y": 0.334,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__winterville-square",
+      "label": "Winterville Square",
+      "x": 0.546,
+      "y": 0.58,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__ye-merry-gentlemens-lodgings",
+      "label": "Ye Merry Gentlemen's Lodgings",
+      "x": 0.768,
+      "y": 0.718,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    },
+    {
+      "id": "the-winterville-collection__ye-merry-gentlemens-lodgings-premier-version",
+      "label": "Ye Merry Gentlemen's Lodgings (Premier Version)",
+      "x": 0.908,
+      "y": 0.81,
+      "w": 0.065,
+      "h": 0.036,
+      "source": "curated"
+    }
   ]
 }
